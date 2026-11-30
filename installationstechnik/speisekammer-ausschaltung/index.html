@@ -290,6 +290,7 @@ html.vollbild .vb-ende{display:block;position:fixed;top:10px;left:10px;z-index:2
       <li>Moderne Installation (Knopf „Modern“): Licht- und Steckdosenstromkreis getrennt, beide Zuleitungen kommen aus dem Fußboden. Abzweigdosen entfallen: Die tiefe Gerätedose von Q1 dient als Geräte-Verbindungsdose (Baunetz Wissen, „Gerätedosen“), N und PE werden dort mit Klemmen durchverbunden. Die Leitung läuft von Q1 senkrecht in die Decke und im Leerrohr gerade zur Leuchte; deshalb ist die Decke hier an der Türwand angeklappt. Steckdosen nach RAL-RG 678, Ausstattungswert 3 (***): Abstellraum mindestens 2 Steckdosen. Auf Wunsch der Lehrkraft sind es mehr: X1 und X2 zweifach an der Fensterwand, X3 vierfach an der rechten Wand, X4 zweifach an der vorderen Wand, von X1 bis X4 durchgeschleift (10 Steckdosen). Nach RAL-RG 678 dürfen kleine Räume auch an Stromkreise der übrigen Wohnbereiche angeschlossen werden. Querschnitte nach üblicher Praxis: Licht NYM-J 3×1,5, Steckdosen NYM-J 3×2,5 an B16 mit RCD 30&#8239;mA. Mehrfachsteckdose im Plan: schräger Strich im Halbkreis mit der Anzahl (Festlegung der Lehrkraft).</li>
       <li>Auf Putz (Knopf „Auf Putz“, Wunsch der Lehrkraft): Das Zeichen der Verlegeart steht unter der Leitung: Der Querstrich (Wandoberfläche) liegt direkt unter ihr, die Schrägstriche gehen nach unten weg. NYM mit Schellen auf der fertigen Wand. Befestigungsabstände für Leitungen nach DIN VDE 0100-520 (Tabelle, nach Sekundärquellen zitiert): Außendurchmesser <i>D</i> ≤ 9&#8239;mm waagerecht ≤ 250&#8239;mm, senkrecht ≤ 400&#8239;mm; 9&#8239;mm &lt; <i>D</i> ≤ 15&#8239;mm waagerecht ≤ 300&#8239;mm, senkrecht ≤ 400&#8239;mm. Kleinster Biegeradius bei fester Verlegung nach DIN VDE 0298-3: <i>r</i> = 4 · <i>D</i>. Außendurchmesser nach Herstellerangaben (ca.): NYM-J 3×1,5 ≈ 8,5&#8239;mm (<i>r</i> ≥ 34&#8239;mm), NYM-J 5×1,5 ≈ 9,5&#8239;mm, NYM-J 3×2,5 ≈ 9,4&#8239;mm (<i>r</i> ≥ 38&#8239;mm). Angenommen: erste Schelle 5&#8239;cm vor Dose und Bogen; Ecken zwischen zwei Flächen ohne gezeichneten Bogen. Die Installationszonen nach DIN 18015-3 gelten nur für unsichtbar verlegte Leitungen; die Leitungen bleiben hier trotzdem auf denselben Linien. Leitungen 1,6-fach breiter gezeichnet.</li>
       <li>Stromlaufplan in aufgelöster Darstellung, SLP iaD (Zusatz, nicht in der Abfolge): Strompfade senkrecht zwischen L1 oben und N, PE unten, oben nummeriert, ohne Lage im Raum. Q1 als Schließer mit Hand und Raste, L1 am festen Kontakt; Betätigung von links (im aufgelösten Plan nur von links oder oben). Steckdosen mit nach rechts offenen Halbkreisen, Adern von links. Der Schutzleiter endet an der Leuchte mit einem T (Anschluss am Gehäuse). Steckdosen: L von oben und N von unten genau übereinander, PE etwas weiter links; modern jede Steckdose ein eigener Strompfad, Mehrfachsteckdosen strichpunktiert umrahmt.</li>
+      <li>Schutzleiter in jeder Leitung: Auch wo am Gerät augenscheinlich kein PE gebraucht wird – Schalter ohne Steckdose (Q1 modern), Leuchte der Schutzklasse II –, wird er in der Leitung mitgeführt und in der Dose an eine Klemme gelegt. So kann später ein Betriebsmittel der Schutzklasse I ohne neue Leitung angeschlossen werden (DIN VDE 0100-410:2018-10, Abschnitt 412.2.3.2, nach Elektropraktiker zitiert). An einer Leuchte der Schutzklasse II wird der PE nicht ans Gehäuse gelegt, sondern isoliert abgelegt bzw. auf eine isolierte Klemme.</li>
       <li>Darstellung: eigene Zentralprojektion ohne Bibliothek; vordere Wände werden ausgeblendet, damit man in den Raum sieht. Die Decke mit Leitung und Leuchte bleibt durchsichtig sichtbar.</li>
     </ul>
   </details>
@@ -351,8 +352,8 @@ const STATIONEN = [
     text: 'Wir schauen von oben in den Raum, die Wände sind waagerecht geschnitten: Das ist der Grundriss. Tür mit Schwenkbogen, Fenster als Lücke mit Doppellinie.' },
   { textM: 'Moderne Installation: Q1 allein neben der Tür, die Leuchte in einer Linie dahinter. Mehrfachsteckdosen an drei Wänden: X1, X2, X3 (4-fach), X4.', kurz: 'Installationsplan', kam: 'oben', falt: 0, mat: 'papier', ebenen: { ring: 1, plan: 1 },
     text: 'Der Installationsplan zeigt Lage und Anzahl der Betriebsmittel im Grundriss. Die Schaltzeichen zeigen zur Wand, an der das Gerät sitzt. Wie es verdrahtet ist, sieht man nicht.' },
-  { textA: 'Auf Putz: Leitungen, Abzweigdosen X3 und X4, Aderzahl. Die Verlegeart steht jetzt UNTER der Leitung: Der Querstrich ist die Wandoberfläche, die Leitung liegt darauf – „auf Putz“.', textMA: 'Modern auf Putz: zwei getrennte Stromkreise, beide kommen von unten. Querstrich unter der Leitung = Wandoberfläche: „auf Putz“.', textM: 'Modern: zwei getrennte Stromkreise, beide kommen von unten. Keine Abzweigdosen – die Leitungen laufen von Dose zu Dose.', kurz: 'Installationsschaltplan', kam: 'oben', falt: 0, mat: 'papier', ebenen: { ring: 1, plan4: 1, planLtg: 1 },
-    text: 'Dazu kommen die Leitungen – von oben gesehen –, die Abzweigdosen X3 und X4, die Aderzahl und die Verlegeart (unter Putz).' },
+  { textA: 'Auf Putz: Das Zeichen der Verlegeart steht UNTER der Leitung, der Querstrich ist die Wandoberfläche. In jeder Leitung liegt ein PE – auch wenn er am Gerät nicht gebraucht wird.', textMA: 'Modern auf Putz: zwei getrennte Stromkreise, beide kommen von unten. Querstrich unter der Leitung = Wandoberfläche: „auf Putz“. Auch zum Schalter Q1 läuft ein PE mit (NYM-J 3×1,5).', textM: 'Modern: zwei getrennte Stromkreise, beide kommen von unten. Keine Abzweigdosen – die Leitungen laufen von Dose zu Dose. Auch zum Schalter Q1 läuft ein PE mit (NYM-J 3×1,5). Er wird dort nur angeklemmt.', kurz: 'Installationsschaltplan', kam: 'oben', falt: 0, mat: 'papier', ebenen: { ring: 1, plan4: 1, planLtg: 1 },
+    text: 'Dazu kommen die Leitungen – von oben gesehen –, die Abzweigdosen X3 und X4, die Aderzahl und die Verlegeart (unter Putz). In jeder Leitung liegt ein PE – auch wenn er am Gerät nicht gebraucht wird.' },
   { textA: 'Auf Putz sieht man jede Leitung – die Zonen nach DIN 18015-3 gelten nur für unsichtbar verlegte Leitungen. Man verlegt trotzdem gerade, parallel zu den Kanten, auf denselben Linien.', kurz: 'Installationszonen', kam: 'raum', falt: 0, mat: 'papier', ebenen: { zonen: 1 },
     text: 'Leitungen in der Wand dürfen nur in diesen Zonen liegen (DIN 18015-3). Dann weiß jeder, wo er nicht bohren darf. Die Strich-Punkt-Linie ist das Vorzugsmaß.' },
   { textA: 'Wie unter Putz, nur das Zeichen der Verlegeart steht unter der Leitung: auf Putz. Klicke auf den Schalter Q1!', textMA: 'Modern auf Putz: Licht von unten in Q1, hoch und über die Decke zur Leuchte; Steckdosen durchgeschleift. Zeichen unter der Leitung: auf Putz. Klicke auf Q1!', textM: 'Modern: Licht von unten in die Schalterdose Q1, senkrecht hoch und über die Decke zur Leuchte. Steckdosen von unten in ZW-u, von X1 bis X4 durchgeschleift. Klicke auf Q1!', kurz: 'Übersichtsschaltplan 3D', kam: 'raum', falt: 0, mat: 'papier', ebenen: { ues: 1 },
@@ -679,18 +680,23 @@ function schutzerde(e, k, c, ab = [0, -1]) {
    und mittig im Rahmen. */
 /* Schließer mit Handbetätigung und Raste wie in der Musterlösung: Schaltglied schräg vom unteren Anschluss, oberer Anschluss
    ohne Querstrich; Betätigung: gestrichelte Wirklinie – Raste (v) – Handbetätigung (⊢). s = Seite der Betätigung (+1 / −1). */
-function schliesser(e, k, u, v0, v1, s) {
+/* Betätigung im Stromlaufplan immer von links oder oben, nie von unten oder rechts (Festlegung der Lehrkraft 28.11.2026,
+   SLP izD: immer von links, 30.11.2026). s = −1: Betätigung links (senkrechter Kontakt). waag = true: Kontakt waagerecht von der
+   Wurzel (links, bei u) zum festen Kontakt (rechts, bei u + v1 − v0), Betätigung von oben; v0 ist dann die Höhe der Leitung. */
+function schliesser(e, k, u, v0, v1, s, waag = false) {
+  const h = v1 - v0, P = waag ? ([a, b]) => [u + b, v0 - a] : ([a, b]) => [u + a, v0 + b];   // lokal: a quer, b längs
+  if (waag) s = -1;   // quer −a = nach oben
   for (const an of [false, true]) {
-    const nw = an ? 'an' : 'aus', ende = an ? [u + s * 0.006, v1 + 0.004] : [u + s * 0.035, v1 + 0.008];
-    L(e, k, [[u, v0], ende], { w: 2.2, col: SCHWARZ, nurWenn: nw });
+    const nw = an ? 'an' : 'aus', ende = an ? [s * 0.006, h + 0.004] : [s * 0.035, h + 0.008];
+    L(e, k, [P([0, 0]), P(ende)], { w: 2.2, col: SCHWARZ, nurWenn: nw });
     /* Wirklinie wie TikZ \Hand* (Skill schaltzeichen/installationsplaene, Kh 16.10. und 28.11.2026): je Seite zwei Striche,
        Strich : Lücke = 10 : 7, das V in der Mitte; die Striche schließen direkt an das V an. */
-    const m = [(u + ende[0]) / 2, (v0 + ende[1]) / 2], xb = u + s * 0.115, y = m[1];
-    const Lw = xb - m[0], mx = m[0] + Lw / 2, vv = s * 0.01, q = (Lw / 2 - vv) / 27;
-    for (const [a, b] of [[0, 10], [17, 27]]) L(e, k, [[m[0] + a * q, y], [m[0] + b * q, y]], { w: 1.4, nurWenn: nw });
-    L(e, k, [[mx - vv, y], [mx, y - 0.014], [mx + vv, y]], { w: 1.4, nurWenn: nw });
-    for (const [a, b] of [[27, 17], [10, 0]]) L(e, k, [[xb - a * q, y], [xb - b * q, y]], { w: 1.4, nurWenn: nw });
-    L(e, k, [[xb, m[1] - 0.025], [xb, m[1] + 0.025]], { w: 1.4, nurWenn: nw });
+    const m = [ende[0] / 2, ende[1] / 2], ab = s * 0.115, y = m[1];
+    const Lw = ab - m[0], mx = m[0] + Lw / 2, vv = s * 0.01, q = (Lw / 2 - vv) / 27;
+    for (const [a, b] of [[0, 10], [17, 27]]) L(e, k, [P([m[0] + a * q, y]), P([m[0] + b * q, y])], { w: 1.4, nurWenn: nw });
+    L(e, k, [P([mx - vv, y]), P([mx, y - 0.014]), P([mx + vv, y])], { w: 1.4, nurWenn: nw });
+    for (const [a, b] of [[27, 17], [10, 0]]) L(e, k, [P([ab - a * q, y]), P([ab - b * q, y])], { w: 1.4, nurWenn: nw });
+    L(e, k, [P([ab, y - 0.025]), P([ab, y + 0.025])], { w: 1.4, nurWenn: nw });
   }
 }
 /* Kennzeichen am Rand eines Schaltzeichens (Festlegung der Lehrkraft 27.11.2026: nichts überdecken, bei keinem Zoomwert):
@@ -715,11 +721,15 @@ const DR = { b: 0.16, unten: 0.10, oben: 0.087 };   // Rahmen um eine Steckdose:
   const FARBE = { N: { col: A.N }, PE: { col: A.PE, dash: [7, 7], gnge: true }, L: { col: A.L }, S: { col: A.S } };
   const b = (k, pts, ader) => L(e, k, pts, { w, ...FARBE[ader] });
   const vN = 2.205, vPE = 2.135, vL = 2.065, vS = 1.995;          // Bahnen in ZW-o (7 cm Abstand)
-  const uN = 1.01, uPE = 1.07, uL = 1.13, uS = 1.19;               // senkrecht in ZS-t neben der Tür (6 cm)
+  const uN = 1.01, uPE = 1.07, uL = 1.13, uS = 1.29;               // senkrecht in ZS-t neben der Tür (6 cm); uS: geschalteter Leiter rechts neben den Rahmen
   const box = (k, u0, v0, u1, v1) => L(e, k, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], { w: 1.4, zu: true });
   b('W', [[0.0, vN], [T, vN]], 'N'); b('W', [[0.0, vPE], [T, vPE]], 'PE'); b('W', [[0.0, vL], [T, vL]], 'L');
   TX(e, 'W', 0, vN, 'N', { cls: 'lbl-xs', anchor: 'end', dx: -6, dy: 8 }); TX(e, 'W', 0, vPE, 'PE', { cls: 'lbl-xs', anchor: 'end', dx: -40, dy: 8 }); TX(e, 'W', 0, vL, 'L1', { cls: 'lbl-xs', anchor: 'end', dx: -6, dy: 8 });
-  b('W', [[uS, 1.22], [uS, vS], [T, vS]], 'S');
+  /* Q1 (Festlegung der Lehrkraft 30.11.2026: im SLP izD Betätigung immer von links): eigene Bahn uQ links neben den Adern zu X1.
+     L1 von der Schiene direkt an den festen Kontakt (oben); der geschaltete Leiter verlässt die Wurzel nach unten, läuft unter
+     dem Rahmen Q1/X1 nach rechts und rechts daneben hoch in ZW-o – so kreuzt weder die Wirklinie noch der Leiter etwas. */
+  const uQ = 0.955, vU = 0.70;
+  b('W', [[uQ, 1.12], [uQ, vU], [uS, vU], [uS, vS], [T, vS]], 'S');
   b('N', [[0, vS], [1.18, vS], [1.18, H]], 'S');                   // geschalteter Leiter zur Leuchte
   // N, PE, L1 weiter zu X2: ZW-o → senkrecht in ZS-e → ZW-u → um die Ecke (ohne Kreuzung)
   const vbX2 = 0.14;
@@ -734,8 +744,8 @@ const DR = { b: 0.16, unten: 0.10, oben: 0.087 };   // Rahmen um eine Steckdose:
   b('W', [[uL, vL], [uL, vbX1]], 'L'); DOT(e, 'W', [uL, vL]);
   // Q1: Schließer, handbetätigt mit Raste – rechts neben X1, damit der geschaltete Leiter nichts kreuzt
   box('W', 0.91, 0.74, 1.23, 1.33); L(e, 'W', [[0.91, 1.00], [1.23, 1.00]], { w: 1.4, dash: [14, 4, 2, 4] });   // so breit wie die Steckdosenrahmen, mittig um X1; Betätigung ragt hinaus (wie Musterlösung)
-  DOT(e, 'W', [uL, 1.08]); b('W', [[uL, 1.08], [uS, 1.08], [uS, 1.12]], 'L');
-  schliesser(e, 'W', uS, 1.12, 1.22, 1);
+  DOT(e, 'W', [uQ, vL]); b('W', [[uQ, vL], [uQ, 1.22]], 'L');
+  schliesser(e, 'W', uQ, 1.12, 1.22, -1);
   dose3(e, 'W', [uN, uPE, uL], vbX1);
   // X4: Abzweig nach oben zur Leuchte
   box('N', 1.10, 1.94, 1.42, 2.27);
@@ -752,7 +762,7 @@ const DR = { b: 0.16, unten: 0.10, oben: 0.087 };   // Rahmen um eine Steckdose:
   box('E', 0.80 - DR.b, vbX2 - DR.unten, 0.80 + DR.b, vbX2 + DR.oben); dose3(e, 'E', [0.74, 0.80, 0.86], vbX2);
   // Stromkreis bei geschlossenem Q1: L1 → Q1 → geschalteter Leiter → E1 → N (rot hinterlegt, pulsiert)
   const weg = (k, pts) => EB[e].push({ t: 'L', k, pts, w: 3.5, col: '#FF0000', nurWenn: 'an', lauf: true });   // laufende rote Strichlinie L1 → E1 → N (Wunsch der Lehrkraft 27.11.2026)
-  weg('W', [[0, vL], [uL, vL], [uL, 1.08], [uS, 1.08], [uS, vS], [T, vS]]); weg('N', [[0, vS], [1.18, vS], [1.18, H]]);
+  weg('W', [[0, vL], [uQ, vL], [uQ, vU], [uS, vU], [uS, vS], [T, vS]]); weg('N', [[0, vS], [1.18, vS], [1.18, H]]);
   weg('C', [[1.18, 0], [1.18, 0.80], [1.32, 0.80], [1.32, 0]]); weg('N', [[1.32, H], [1.32, vN], [0, vN]]); weg('W', [[T, vN], [0, vN]]);
   const lab = (k, u, v, html, dx, dy) => TX(e, k, u, v, html, { cls: 'lbl', dx, dy });
   void lab;
@@ -1372,22 +1382,23 @@ function zeichnen() {
   schalterMarke();
   iadZeichnen();
 }
-/* Leuchte E1 (Station 11) – sitzt 6 cm unter der Decke; leuchtet, wenn Q1 geschlossen ist */
+/* Leuchte E1 (Station 11) – flache Deckenleuchte direkt an der Decke (Wunsch der Lehrkraft 30.11.2026: vorher schwebte der
+   Schirm 7 cm unter der Decke ohne Verbindung); leuchtet, wenn Q1 geschlossen ist */
 function leuchte() {
   const a = Math.max(V.eb.fertig, V.eb.fertigM, V.eb.fertigA, V.eb.fertigMA); if (a < 0.01) return;
   const LP = S.modern ? EM : G.E1, n = faceNormale('C'), mitte = welt('C', LP.u, LP.v);
   const ring = (r, tiefe) => kreisPts(LP.u, LP.v, r, 0, 360, 40).map(([u, v]) => proj(add(welt('C', u, v), mul(n, tiefe))));
   ctx.globalAlpha = a;
-  const c0 = proj(add(mitte, mul(n, 0.07)));
+  const c0 = proj(add(mitte, mul(n, 0.02)));
   if (V.hell > 0.01) {
     const g = ctx.createRadialGradient(c0[0], c0[1], 10, c0[0], c0[1], 520);
     g.addColorStop(0, `rgba(255,226,140,${0.45 * V.hell})`); g.addColorStop(1, 'rgba(255,226,140,0)');
     ctx.fillStyle = g; ctx.fillRect(c0[0] - 540, c0[1] - 540, 1080, 1080);
   }
-  pfad(ring(0.08, 0.005)); ctx.closePath(); ctx.fillStyle = '#e9e9e6'; ctx.fill(); ctx.strokeStyle = '#a9a9a4'; ctx.lineWidth = 1; ctx.stroke();
-  pfad(ring(0.16, 0.07)); ctx.closePath();
-  ctx.fillStyle = V.hell > 0.5 ? '#fff6cf' : '#f2f2ef'; ctx.shadowColor = 'rgba(255,210,90,0.9)'; ctx.shadowBlur = 40 * V.hell;
-  ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#a9a9a4'; ctx.lineWidth = 1.4; ctx.stroke();
+  pfad(ring(0.16, 0.004)); ctx.closePath(); ctx.fillStyle = '#e4e4e0'; ctx.fill(); ctx.strokeStyle = '#9a9a95'; ctx.lineWidth = 1.4; ctx.stroke();   // Gehäuse an der Decke
+  pfad(ring(0.13, 0.008)); ctx.closePath();                                                                                                      // Leuchtfläche
+  ctx.fillStyle = V.hell > 0.5 ? '#fff6cf' : '#f4f4f1'; ctx.shadowColor = 'rgba(255,210,90,0.9)'; ctx.shadowBlur = 40 * V.hell;
+  ctx.fill(); ctx.shadowBlur = 0; ctx.strokeStyle = '#b5b5b0'; ctx.lineWidth = 1; ctx.stroke();
   ctx.globalAlpha = 1;
 }
 /* Wippe des Schalters: Stellung zeigt Q1 */
@@ -1405,7 +1416,7 @@ function schalterMarke() {
   const st = STATIONEN[S.station - 1], ebn = st.ebenen;
   const feld = ebn.fertig ? (S.modern ? [G.Q1.u - 0.06, G.Q1.v - 0.06, G.Q1.u + 0.06, G.Q1.v + 0.06] : [G.Q1.u - 0.06, G.Q1.v - 0.135, G.Q1.u + 0.06, G.Q1.v + 0.06])
     : ebn.ues ? [0.96, CFG.symLage.Q1 - 0.07, 1.22, CFG.symLage.Q1 + 0.19]
-    : ebn.slp ? (S.modern ? [0.93, 1.06, 1.10, 1.28] : [1.14, 1.04, 1.34, 1.30]) : null;
+    : ebn.slp ? (S.modern ? [0.93, 1.06, 1.10, 1.28] : [0.82, 1.06, 1.31, 1.30]) : null;
   const an = SCHALTBAR.includes(S.station) && feld && flaechenSichtbar.W && Math.max(V.eb.fertig, V.eb.ues, V.eb.slp, V.eb.fertigM, V.eb.uesM, V.eb.slpM, V.eb.fertigA, V.eb.fertigMA) > 0.5;
   show(schalterRahmen, false); show(schalterHinweis, an && !S.iad);   // ohne gestrichelten Rahmen – der Hinweis steht daneben (Wunsch der Lehrkraft 27.11.2026)
   schalterBox = null;
