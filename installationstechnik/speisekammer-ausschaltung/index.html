@@ -575,14 +575,14 @@ const bodenPt = (x, y) => [x, T - y];
   symbol(e3, 'F', 'leuchte', bodenAbb(PL.E1, [0, 1]));
   symbol(e3, 'F', 'steckdose', bodenAbb([B - 0.06, PL.X2[1]], [1, 0]));
   void lab3; bezP(e3, [Q1w[0], Q1w[1] - 0.042], [0, -1], 'Q1'); bezP(e3, [X1w[0] + 0.10, X1w[1] - 0.045], [0, -1], 'X1');
-  bezP(e3, [PL.E1[0] - 0.08, PL.E1[1]], [-1, 0], 'E1'); bezP(e3, [B - 0.21, PL.X2[1]], [-1, 0], 'X2');
+  bezP(e3, [PL.E1[0] - 0.08, PL.E1[1]], [-1, 0], 'E1'); bezP(e3, [B - 0.165, PL.X2[1]], [-1, 0], 'X2');   // an der linken Kante des Zeichens (30.11.2026)
   const e4 = 'plan4', lab4 = (p, html, dx, dy) => TX(e4, 'F', p[0], T - p[1], html, { cls: 'lbl', dx, dy });
   symbol(e4, 'F', 'schalter', bodenAbb(PL.Q1, Q1_60));
   symbol(e4, 'F', 'steckdose', bodenAbb([PL.X1[0] - 0.06, PL.X1[1]], [-1, 0]));   // Anschlussleitung zum Schalter
   symbol(e4, 'F', 'leuchte', bodenAbb(PL.E1, [0, 1]));
   symbol(e4, 'F', 'steckdose', bodenAbb([B - 0.06, PL.X2[1]], [1, 0]));
-  void lab4; bezP(e4, [PL.Q1[0], PL.Q1[1] - 0.042], [0, -1], 'Q1'); bezP(e4, [PL.X1[0] + 0.04, PL.X1[1] + 0.045], [0, 1], 'X1');
-  bezP(e4, [PL.E1[0] - 0.08, PL.E1[1]], [-1, 0], 'E1'); bezP(e4, [B - 0.21, PL.X2[1]], [-1, 0], 'X2');
+  void lab4; bezP(e4, [PL.Q1[0], PL.Q1[1] - 0.042], [0, -1], 'Q1'); bezP(e4, [PL.X1[0] + 0.04, PL.X1[1] - 0.045], [0, -1], 'X1');   // unten wie in Station 3 (Hinweis der Lehrkraft 30.11.2026)
+  bezP(e4, [PL.E1[0] - 0.08, PL.E1[1]], [-1, 0], 'E1'); bezP(e4, [B - 0.165, PL.X2[1]], [-1, 0], 'X2');
   // Installationsschaltplan: Abzweigdosen, Leitungen, Aderzahl, Verlegeart, Zuleitung
   const e = 'planLtg', bp = (p) => bodenPt(p[0], p[1]);
   symbol(e, 'F', 'dose', bodenAbb(PL.X3, [0, 1])); symbol(e, 'F', 'dose', bodenAbb(PL.X4, [0, 1]));
@@ -697,6 +697,14 @@ function schliesser(e, k, u, v0, v1, s, waag = false) {
     L(e, k, [P([mx - vv, y]), P([mx, y - 0.014]), P([mx + vv, y])], { w: 1.4, nurWenn: nw });
     for (const [a, b] of [[27, 17], [10, 0]]) L(e, k, [P([ab - a * q, y]), P([ab - b * q, y])], { w: 1.4, nurWenn: nw });
     L(e, k, [P([ab, y - 0.025]), P([ab, y + 0.025])], { w: 1.4, nurWenn: nw });
+    if (an) {
+      /* Kennzeichen „betätigt“: Doppelpfeil wie \Betaetigt (Skill schaltzeichen, kh-schaltzeichen.sty), Spitze in Zeichenrichtung
+         (zum festen Kontakt). Eingeblendet, wenn Q1 geschlossen ist; Lage an der Betätigung, schräg über der Wirklinie
+         (Wünsche der Lehrkraft 30.11.2026 – abweichend vom Makro, dort gegenüber der Betätigung). Maße wie im Makro, 1 cm ≙ 0,13 m. */
+      const a0 = s * 0.075, bm = y + 0.041;
+      for (const d of [-0.004, 0.004]) L(e, k, [P([a0 + d, bm - 0.029]), P([a0 + d, bm + 0.031])], { w: 1.4, nurWenn: 'an' });
+      L(e, k, [P([a0 + 0.012, bm + 0.018]), P([a0, bm + 0.042]), P([a0 - 0.012, bm + 0.018])], { w: 1.4, nurWenn: 'an' });
+    }
   }
 }
 /* Kennzeichen am Rand eines Schaltzeichens (Festlegung der Lehrkraft 27.11.2026: nichts überdecken, bei keinem Zoomwert):
@@ -711,63 +719,71 @@ function dose3(e, k, xs, vb) {   // Schutzkontaktsteckdose allpolig: drei Bögen
   L(e, k, [[xs[1] - rr, vb], [xs[1] + rr, vb]], { w: 1.8 });
   L(e, k, [[xs[0], vb + 0.035], [xs[2], vb + 0.035]], { w: 1.2, dash: [5, 4] });
 }
-const DR = { b: 0.16, unten: 0.10, oben: 0.087 };   // Rahmen um eine Steckdose: halbe Breite, unter und über dem Querstrich
+/* Einheitsrahmen im SLP izD (Wünsche der Lehrkraft 30.11.2026: alle Dosen gleich groß, möglichst quadratisch; Q1 und X1 gleich
+   groß): 0,32 × 0,32 für Q1, X1, X2, E1, X3, X4 und jedes Fach einer Mehrfachsteckdose; Q1/X1 = zwei Quadrate übereinander.
+   Das Steckdosenzeichen reicht von vb − 0,024 bis vb + 0,035; es sitzt 0,04 unter der Rahmenmitte (Wunsch der Lehrkraft
+   30.11.2026: „Halbkreise etwas tiefer in den Rahmen“). */
+const DR = { b: 0.16, unten: 0.1145, oben: 0.2055 };   // Rahmen um eine Steckdose: halbe Breite, unter und über dem Querstrich
 (function stromlauf() {
   /* Adern farbig (Wunsch der Lehrkraft 27.11.2026): N blau, L1 braun, PE grün-gelb, geschalteter Leiter schwarz.
      Kreuzungen: N, PE und L1 laufen in X3 nach links, unten und rechts – jedes Paar muss sich dort einmal kreuzen (3),
-     in X4 kreuzen sich N und PE (1), der geschaltete Leiter kreuzt in X4 N, PE und L1 (3). Mit dem geschalteten
-     Leiter ganz rechts in ZS-t sind es 7 Kreuzungen – weniger geht mit dieser Leitungsführung nicht. */
+     in X4 kreuzen sich N und PE (1), der geschaltete Leiter kreuzt in X4 N, PE und L1 (3). Seit 30.11.2026 (Q1 links
+     betätigt, Lampendraht direkt zurück zu X3) kreuzt er zusätzlich in X3 N, PE und L1 zu X1 (3): 10 Kreuzungen. */
   const e = 'slp', A = CFG.ader, w = 2.2;
   const FARBE = { N: { col: A.N }, PE: { col: A.PE, dash: [7, 7], gnge: true }, L: { col: A.L }, S: { col: A.S } };
   const b = (k, pts, ader) => L(e, k, pts, { w, ...FARBE[ader] });
   const vN = 2.205, vPE = 2.135, vL = 2.065, vS = 1.995;          // Bahnen in ZW-o (7 cm Abstand)
-  const uN = 1.01, uPE = 1.07, uL = 1.13, uS = 1.29;               // senkrecht in ZS-t neben der Tür (6 cm); uS: geschalteter Leiter rechts neben den Rahmen
+  const uL = 1.01, uPE = 1.07, uN = 1.13;                         // senkrecht in ZS-t neben der Tür (6 cm); L links (Abzweig an Q1)
   const box = (k, u0, v0, u1, v1) => L(e, k, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], { w: 1.4, zu: true });
   b('W', [[0.0, vN], [T, vN]], 'N'); b('W', [[0.0, vPE], [T, vPE]], 'PE'); b('W', [[0.0, vL], [T, vL]], 'L');
   TX(e, 'W', 0, vN, 'N', { cls: 'lbl-xs', anchor: 'end', dx: -6, dy: 8 }); TX(e, 'W', 0, vPE, 'PE', { cls: 'lbl-xs', anchor: 'end', dx: -40, dy: 8 }); TX(e, 'W', 0, vL, 'L1', { cls: 'lbl-xs', anchor: 'end', dx: -6, dy: 8 });
   /* Q1 (Festlegung der Lehrkraft 30.11.2026: im SLP izD Betätigung immer von links): eigene Bahn uQ links neben den Adern zu X1.
-     L1 von der Schiene direkt an den festen Kontakt (oben); der geschaltete Leiter verlässt die Wurzel nach unten, läuft unter
-     dem Rahmen Q1/X1 nach rechts und rechts daneben hoch in ZW-o – so kreuzt weder die Wirklinie noch der Leiter etwas. */
-  const uQ = 0.955, vU = 0.70;
-  b('W', [[uQ, 1.12], [uQ, vU], [uS, vU], [uS, vS], [T, vS]], 'S');
-  b('N', [[0, vS], [1.18, vS], [1.18, H]], 'S');                   // geschalteter Leiter zur Leuchte
+     Der Lampendraht geht vom festen Kontakt gerade hoch zu X3 und dort nach rechts in ZW-o; die 3 Kreuzungen mit L1, PE, N in X3
+     nimmt die Lehrkraft in Kauf (30.11.2026). Klemmenpunkt in X3 und X4 auch ohne Verzweigung (WAGO, Wunsch 30.11.2026). */
+  /* L1 verzweigt an Q1 (Wunsch der Lehrkraft 30.11.2026): von X3 nach Q1 nur 4 Leiter (L1, N, PE, Lampendraht). L1 kommt auf uL
+     herunter, zweigt bei vA zur Wurzel des Schalters ab und läuft weiter zur Steckdose X1 (deren L-Anschluss deshalb links).
+     Der Lampendraht verlässt den festen Kontakt oben und geht gerade auf uQ zurück zu X3. */
+  const uQ = 0.945, vA = 1.06;
+  b('W', [[uQ, 1.22], [uQ, vS], [T, vS]], 'S'); DOT(e, 'W', [uQ, vS]);   // Klemmenpunkt auf dem rechten Winkel (Wunsch der Lehrkraft 30.11.2026)
+  /* An der Leuchte N links, Lampendraht rechts (Wunsch der Lehrkraft 30.11.2026): so kreuzt sich der Strompfad nicht selbst. */
+  b('N', [[0, vS], [1.32, vS], [1.32, H]], 'S'); DOT(e, 'N', [1.32, vS]);   // geschalteter Leiter zur Leuchte, Klemme in X4
   // N, PE, L1 weiter zu X2: ZW-o → senkrecht in ZS-e → ZW-u → um die Ecke (ohne Kreuzung)
-  const vbX2 = 0.14;
-  b('N', [[0, vN], [2.40, vN], [2.40, 0.37], [B, 0.37]], 'N'); b('E', [[0, 0.37], [0.86, 0.37], [0.86, vbX2]], 'N');
-  b('N', [[0, vPE], [2.33, vPE], [2.33, 0.30], [B, 0.30]], 'PE'); b('E', [[0, 0.30], [0.80, 0.30], [0.80, vbX2]], 'PE');
-  b('N', [[0, vL], [2.26, vL], [2.26, 0.23], [B, 0.23]], 'L'); b('E', [[0, 0.23], [0.74, 0.23], [0.74, vbX2]], 'L');
+  const vbX2 = 0.125;   // Rahmen 0,32 hoch über dem Fußboden; Bahnen in ZW-u darüber (N 0,44 · PE 0,40 · L 0,36)
+  b('N', [[0, vN], [2.40, vN], [2.40, 0.44], [B, 0.44]], 'N'); b('E', [[0, 0.44], [0.86, 0.44], [0.86, vbX2]], 'N');
+  b('N', [[0, vPE], [2.33, vPE], [2.33, 0.40], [B, 0.40]], 'PE'); b('E', [[0, 0.40], [0.80, 0.40], [0.80, vbX2]], 'PE');
+  b('N', [[0, vL], [2.26, vL], [2.26, 0.36], [B, 0.36]], 'L'); b('E', [[0, 0.36], [0.74, 0.36], [0.74, vbX2]], 'L');
   // X3: Abzweige nach unten zu Q1/X1
-  box('W', 0.93, 1.94, 1.27, 2.27);
-  const vbX1 = 0.876;   // Steckdose mittig im unteren Teil der Kombination
+  box('W', 0.91, 1.94, 1.23, 2.26);   // genau über dem Rahmen Q1/X1 (Wunsch der Lehrkraft 30.11.2026)
+  const vbX1 = 0.7945;   // Steckdose im unteren Quadrat der Kombination, 0,04 unter der Mitte
   b('W', [[uN, vN], [uN, vbX1]], 'N'); DOT(e, 'W', [uN, vN]);
   b('W', [[uPE, vPE], [uPE, vbX1]], 'PE'); DOT(e, 'W', [uPE, vPE]);
   b('W', [[uL, vL], [uL, vbX1]], 'L'); DOT(e, 'W', [uL, vL]);
   // Q1: Schließer, handbetätigt mit Raste – rechts neben X1, damit der geschaltete Leiter nichts kreuzt
-  box('W', 0.91, 0.74, 1.23, 1.33); L(e, 'W', [[0.91, 1.00], [1.23, 1.00]], { w: 1.4, dash: [14, 4, 2, 4] });   // so breit wie die Steckdosenrahmen, mittig um X1; Betätigung ragt hinaus (wie Musterlösung)
-  DOT(e, 'W', [uQ, vL]); b('W', [[uQ, vL], [uQ, 1.22]], 'L');
+  box('W', 0.91, 0.68, 1.23, 1.32); L(e, 'W', [[0.91, 1.00], [1.23, 1.00]], { w: 1.4, dash: [14, 4, 2, 4] });   // so breit wie die Steckdosenrahmen, mittig um X1; Betätigung ragt hinaus (wie Musterlösung)
+  DOT(e, 'W', [uL, vA]); b('W', [[uL, vA], [uQ, vA], [uQ, 1.12]], 'L');
   schliesser(e, 'W', uQ, 1.12, 1.22, -1);
-  dose3(e, 'W', [uN, uPE, uL], vbX1);
+  dose3(e, 'W', [uL, uPE, uN], vbX1);
   // X4: Abzweig nach oben zur Leuchte
-  box('N', 1.10, 1.94, 1.42, 2.27);
-  b('N', [[1.32, vN], [1.32, H]], 'N'); DOT(e, 'N', [1.32, vN]);
+  box('N', 1.10, 1.94, 1.42, 2.26);
+  b('N', [[1.18, vN], [1.18, H]], 'N'); DOT(e, 'N', [1.18, vN]);
   b('N', [[1.25, vPE], [1.25, H]], 'PE'); DOT(e, 'N', [1.25, vPE]);
-  // E1 an der Decke: geschalteter Leiter links, N rechts, PE an den Schutzleiteranschluss
-  b('C', [[1.18, 0], [1.18, 0.80]], 'S'); b('C', [[1.32, 0], [1.32, 0.80]], 'N'); b('C', [[1.25, 0], [1.25, 0.62]], 'PE'); DOT(e, 'C', [1.25, 0.62]); schutzerde(e, 'C', [1.25, 0.675]);   // PE an den Rahmen
+  // E1 an der Decke: N links, geschalteter Leiter rechts, PE an den Schutzleiteranschluss
+  b('C', [[1.32, 0], [1.32, 0.80]], 'S'); b('C', [[1.18, 0], [1.18, 0.80]], 'N'); b('C', [[1.25, 0], [1.25, 0.64]], 'PE'); DOT(e, 'C', [1.25, 0.64]); schutzerde(e, 'C', [1.25, 0.685]);   // PE an den Rahmen
   // Leuchte wie in der Musterlösung: Anschlüsse als waagerechte Stummel aus dem Kreis, die Leitungen knicken senkrecht ab
   L(e, 'C', [[1.18, 0.80], [1.20, 0.80]], { w: 1.8 }); L(e, 'C', [[1.30, 0.80], [1.32, 0.80]], { w: 1.8 });
   L(e, 'C', kreisPts(1.25, 0.80, 0.05), { w: 1.8, zu: true, fill: '#fff', fillAn: '#FFE36B' });
   const q = 0.05 * Math.SQRT1_2; L(e, 'C', [[1.25 - q, 0.80 - q], [1.25 + q, 0.80 + q]], { w: 1.8 }); L(e, 'C', [[1.25 - q, 0.80 + q], [1.25 + q, 0.80 - q]], { w: 1.8 });
-  box('C', 1.08, 0.62, 1.42, 0.94);
+  box('C', 1.09, 0.64, 1.41, 0.96);
   // X2
   box('E', 0.80 - DR.b, vbX2 - DR.unten, 0.80 + DR.b, vbX2 + DR.oben); dose3(e, 'E', [0.74, 0.80, 0.86], vbX2);
   // Stromkreis bei geschlossenem Q1: L1 → Q1 → geschalteter Leiter → E1 → N (rot hinterlegt, pulsiert)
   const weg = (k, pts) => EB[e].push({ t: 'L', k, pts, w: 3.5, col: '#FF0000', nurWenn: 'an', lauf: true });   // laufende rote Strichlinie L1 → E1 → N (Wunsch der Lehrkraft 27.11.2026)
-  weg('W', [[0, vL], [uQ, vL], [uQ, vU], [uS, vU], [uS, vS], [T, vS]]); weg('N', [[0, vS], [1.18, vS], [1.18, H]]);
-  weg('C', [[1.18, 0], [1.18, 0.80], [1.32, 0.80], [1.32, 0]]); weg('N', [[1.32, H], [1.32, vN], [0, vN]]); weg('W', [[T, vN], [0, vN]]);
+  weg('W', [[0, vL], [uL, vL], [uL, vA], [uQ, vA], [uQ, vS], [T, vS]]); weg('N', [[0, vS], [1.32, vS], [1.32, H]]);
+  weg('C', [[1.32, 0], [1.32, 0.80], [1.18, 0.80], [1.18, 0]]); weg('N', [[1.18, H], [1.18, vN], [0, vN]]); weg('W', [[T, vN], [0, vN]]);
   const lab = (k, u, v, html, dx, dy) => TX(e, k, u, v, html, { cls: 'lbl', dx, dy });
   void lab;
-  bmk(e, 'W', 0.93, 1.94, 'X3'); bmk(e, 'W', 0.91, 1.00, 'Q1', true); bmk(e, 'W', 0.91, 0.74, 'X1');   // Kombination: Q1 über, X1 unter der Trennlinie
-  bmk(e, 'N', 1.10, 1.94, 'X4'); bmk(e, 'C', 1.08, 0.62, 'E1'); bmk(e, 'E', 0.80 - DR.b, vbX2 - DR.unten, 'X2');
+  bmk(e, 'W', 0.91, 1.94, 'X3'); bmk(e, 'W', 0.91, 1.00, 'Q1', true); bmk(e, 'W', 0.91, 0.68, 'X1');   // Kombination: Q1 über, X1 unter der Trennlinie
+  bmk(e, 'N', 1.10, 1.94, 'X4'); bmk(e, 'C', 1.09, 0.64, 'E1'); bmk(e, 'E', 0.80 - DR.b, vbX2 - DR.unten, 'X2');
 })();
 
 /* ---- Rohinstallation: Schlitze, Unterputzdosen, NYM-Leitungen, Leerrohr ---- */
@@ -917,17 +933,18 @@ const anschlussU = (d) => { const us = dosenU(d), i = SD.indexOf(d); return i < 
   b('C', [[0, cPE], [1.16, cPE]], 'PE'); DOT(e, 'C', [1.16, cPE]); schutzerde(e, 'C', [1.205, cPE], [-1, 0]);
   L(e, 'C', kreisPts(lx, lmv, r), { w: 1.8, zu: true, fill: '#fff', fillAn: '#FFE36B' });
   const q = r * Math.SQRT1_2; L(e, 'C', [[lx - q, lmv - q], [lx + q, lmv + q]], { w: 1.8 }); L(e, 'C', [[lx - q, lmv + q], [lx + q, lmv - q]], { w: 1.8 });
-  box('C', 1.16, 0.38, 1.52, 0.66); box('W', 0.87, 1.00, 1.19, 1.33);   // so breit wie die Steckdosenrahmen
-  bmk(e, 'W', 0.87, 1.00, 'Q1'); bmk(e, 'C', 1.16, 0.66, 'E1');   // Decke an der Türwand: unten links = kleines u, großes v
+  box('C', 1.16, 0.36, 1.48, 0.68); box('W', 0.87, 1.00, 1.19, 1.32);   // so breit wie die Steckdosenrahmen
+  bmk(e, 'W', 0.87, 1.00, 'Q1'); bmk(e, 'C', 1.16, 0.68, 'E1');   // Decke an der Türwand: unten links = kleines u, großes v
   // Steckdosen: eigene L1, N, PE von unten in ZS-e, in ZW-u zu X1; dort je Ader eine zweite, schräg angesetzte Ader zu X2
-  const ORD = ['N', 'PE', 'L'], lv = { N: 0.30, PE: 0.36, L: 0.42 }, vb = 0.19, zul = { L: 1.40, PE: 1.45, N: 1.50 };
+  const ORD = ['N', 'PE', 'L'], lv = { N: 0.37, PE: 0.41, L: 0.45 }, vb = 0.12,   // Rahmen 0,32 hoch, Bahnen darüber in ZW-u (30.11.2026)
+        zul = { L: 1.40, PE: 1.45, N: 1.50 };
   for (const a of ORD) b('W', [[zul[a], 0], [zul[a], lv[a]]], a);
   /* Mehrfachsteckdosen: jede Steckdose wird gezeichnet, nebeneinander im gemeinsamen Rahmen (Festlegung der Lehrkraft 27.11.2026);
      die weiteren Steckdosen hängen über Brücken (Punkt am Abzweig) an den Klemmen der ersten. */
   /* Mehrfachsteckdosen: jede Steckdose gezeichnet, nebeneinander im gemeinsamen Rahmen, dazwischen eine gestrichelte Linie.
      Jede Steckdose ist wie eine eigene Stelle angeschlossen: Ader hinunter zur Klemme, zweite Ader schräg hoch zur nächsten
      (V-förmig) – Festlegungen der Lehrkraft 27.11.2026, nur moderne Variante. */
-  const ABST = 0.20;
+  const ABST = 2 * DR.b;   // jedes Fach so breit wie ein Einheitsrahmen (30.11.2026)
   const klemmen = (d, s) => ORD.map((_, j) => d.u - (d.z - 1) * ABST / 2 + s * ABST - 0.06 + j * 0.06);
   const DOSEN = [];
   SD.forEach((d) => { for (let sk = 0; sk < d.z; sk++) DOSEN.push({ d, us: klemmen(d, sk) }); });
@@ -947,8 +964,8 @@ const anschlussU = (d) => { const us = dosenU(d), i = SD.indexOf(d); return i < 
     bmk(e, d.k, u0, vb - DR.unten, d.n);
     if (d.z > 1) TX(e, d.k, (u0 + u1) / 2, vb - DR.unten, `${d.z}-fach`, { cls: 'lbl-xs', dy: 26 });
   });
-  TX(e, 'W', uL, 0, 'Licht', { cls: 'lbl-xs', anchor: 'end', dx: -8, dy: 30 });
-  TX(e, 'W', zul.L, 0, 'Steckdosen', { cls: 'lbl-xs', anchor: 'start', dx: 0, dy: 30 });
+  TX(e, 'W', uL, 0, 'Licht', { cls: 'lbl-xs', anchor: 'end', dx: -8, dy: 58 });
+  TX(e, 'W', zul.L, 0, 'Steckdosen', { cls: 'lbl-xs', anchor: 'start', dx: 0, dy: 58 });
   // Stromkreis bei geschlossenem Q1: L1 → Q1 → Lampendraht → N
   const weg = (k, pts) => EB[e].push({ t: 'L', k, pts, w: 3.5, col: '#FF0000', nurWenn: 'an', lauf: true });
   weg('W', [[uL, 0], [uL, H]]); weg('C', [[0, cS], [lx, cS], [lx, cN], [0, cN]]); weg('W', [[uN, H], [uN, 0]]);
@@ -1627,9 +1644,14 @@ function iadZeichnen() {
     ln([[mx - vv, m[1]], [mx, m[1] + 10], [mx + vv, m[1]]], '#111', 1.6);
     for (const [a, b] of [[27, 17], [10, 0]]) ln([[xb - a * eh, m[1]], [xb - b * eh, m[1]]], '#111', 1.6);
     ln([[xb, m[1] - 17], [xb, m[1] + 17]], '#111', 1.6);
+    if (an) {   // Kennzeichen „betätigt“: Doppelpfeil schräg über der Wirklinie, Spitze zum festen Kontakt (Wünsche 30.11.2026)
+      const xp = x + s * 50, yc = m[1] - 33;
+      for (const d of [-3, 3]) ln([[xp + d, yc + 23], [xp + d, yc - 25]], '#111', 1.6);
+      ln([[xp + 9, yc - 14], [xp, yc - 33], [xp - 9, yc - 14]], '#111', 1.6);
+    }
     tx(x + 16, (yo + yu) / 2 + 10, 'Q1', 'lbl', 'start');
     tx(x + 66, (yo + yu) / 2 + 8, an ? 'Q1 anklicken: aus' : 'Q1 anklicken: ein', 'lbl-xs', 'start');
-    IAD.q1 = [xb - 20, yo - 25, x + 270, yu + 25];
+    IAD.q1 = [xb - 20, yo - 60, x + 270, yu + 25];
     h.push(`<rect x="${xb - 20}" y="${yo - 25}" width="${x + 290 - xb}" height="${yu - yo + 50}" fill="transparent" style="cursor:pointer"/>`);
     const r = 32;
     ader([[x, yu], [x, yE - r]], 'S'); ader([[x, yE + r], [x, yN]], 'N'); punkt(x, yN);
@@ -1691,7 +1713,7 @@ function gehe(n, schreiben = true) {
 function ansichtStation() {
   const st = STATIONEN[S.station - 1], z = S.modern && st.zoomM ? st.zoomM : st.zoom, p = S.modern && st.panM ? st.panM : st.pan;
   S.zoom = S.falt && z ? z : 1; S.pan = S.falt && p ? [...p] : [0, 0];
-  if (S.modern && S.falt) { S.zoom = 1.07; S.pan = [233, 263]; }   // modern: Türwand mit Decke, Fensterwand, rechte Wand füllen das Bild
+  if (S.modern && S.falt) { S.zoom = 1.0; S.pan = [-40, 120]; }   // Leuchte, Q1 und die Steckdosen X1–X3 im Bild (Fächer seit 30.11.2026 breiter)   // modern: Türwand mit Decke, Fensterwand, rechte Wand füllen das Bild
 }
 function variante(modern) { S.modern = !!modern; ansichtStation(); starte(); }
 function verlegung(auf) { S.aufputz = !!auf; starte(); }
@@ -1815,8 +1837,8 @@ window.anim = {
 S.station = clamp(readStart(), 1, STATIONEN.length);
 S.falt = params.has('falt') ? params.get('falt') !== '0' : !!STATIONEN[S.station - 1].falt;
 S.masse = !!STATIONEN[S.station - 1].ebenen.masse;
-ansichtStation();
 for (const key of ['masse', 'roentgen', 'zonen', 'modern', 'aufputz', 'iad']) if (params.has(key)) S[key] = params.get(key) !== '0';
+ansichtStation();   // erst nach ?modern=…: der Ausschnitt hängt von der Variante ab
 if (params.has('licht')) S.licht = params.get('licht') !== '0' && (SCHALTBAR.includes(S.station) || S.iad);
 if (params.has('dreh')) S.dpsi = Number(params.get('dreh')) || 0;
 if (params.has('kipp')) S.dphi = Number(params.get('kipp')) || 0;
