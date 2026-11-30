@@ -679,18 +679,23 @@ function schutzerde(e, k, c, ab = [0, -1]) {
    und mittig im Rahmen. */
 /* Schließer mit Handbetätigung und Raste wie in der Musterlösung: Schaltglied schräg vom unteren Anschluss, oberer Anschluss
    ohne Querstrich; Betätigung: gestrichelte Wirklinie – Raste (v) – Handbetätigung (⊢). s = Seite der Betätigung (+1 / −1). */
-function schliesser(e, k, u, v0, v1, s) {
+/* Betätigung im Stromlaufplan immer von links oder oben, nie von unten oder rechts (Festlegung der Lehrkraft 28.11.2026,
+   für izD bestätigt 30.11.2026). s = −1: Betätigung links (senkrechter Kontakt). waag = true: Kontakt waagerecht von der
+   Wurzel (links, bei u) zum festen Kontakt (rechts, bei u + v1 − v0), Betätigung von oben; v0 ist dann die Höhe der Leitung. */
+function schliesser(e, k, u, v0, v1, s, waag = false) {
+  const h = v1 - v0, P = waag ? ([a, b]) => [u + b, v0 - a] : ([a, b]) => [u + a, v0 + b];   // lokal: a quer, b längs
+  if (waag) s = -1;   // quer −a = nach oben
   for (const an of [false, true]) {
-    const nw = an ? 'an' : 'aus', ende = an ? [u + s * 0.006, v1 + 0.004] : [u + s * 0.035, v1 + 0.008];
-    L(e, k, [[u, v0], ende], { w: 2.2, col: SCHWARZ, nurWenn: nw });
+    const nw = an ? 'an' : 'aus', ende = an ? [s * 0.006, h + 0.004] : [s * 0.035, h + 0.008];
+    L(e, k, [P([0, 0]), P(ende)], { w: 2.2, col: SCHWARZ, nurWenn: nw });
     /* Wirklinie wie TikZ \Hand* (Skill schaltzeichen/installationsplaene, Kh 16.10. und 28.11.2026): je Seite zwei Striche,
        Strich : Lücke = 10 : 7, das V in der Mitte; die Striche schließen direkt an das V an. */
-    const m = [(u + ende[0]) / 2, (v0 + ende[1]) / 2], xb = u + s * 0.115, y = m[1];
-    const Lw = xb - m[0], mx = m[0] + Lw / 2, vv = s * 0.01, q = (Lw / 2 - vv) / 27;
-    for (const [a, b] of [[0, 10], [17, 27]]) L(e, k, [[m[0] + a * q, y], [m[0] + b * q, y]], { w: 1.4, nurWenn: nw });
-    L(e, k, [[mx - vv, y], [mx, y - 0.014], [mx + vv, y]], { w: 1.4, nurWenn: nw });
-    for (const [a, b] of [[27, 17], [10, 0]]) L(e, k, [[xb - a * q, y], [xb - b * q, y]], { w: 1.4, nurWenn: nw });
-    L(e, k, [[xb, m[1] - 0.025], [xb, m[1] + 0.025]], { w: 1.4, nurWenn: nw });
+    const m = [ende[0] / 2, ende[1] / 2], ab = s * 0.115, y = m[1];
+    const Lw = ab - m[0], mx = m[0] + Lw / 2, vv = s * 0.01, q = (Lw / 2 - vv) / 27;
+    for (const [a, b] of [[0, 10], [17, 27]]) L(e, k, [P([m[0] + a * q, y]), P([m[0] + b * q, y])], { w: 1.4, nurWenn: nw });
+    L(e, k, [P([mx - vv, y]), P([mx, y - 0.014]), P([mx + vv, y])], { w: 1.4, nurWenn: nw });
+    for (const [a, b] of [[27, 17], [10, 0]]) L(e, k, [P([ab - a * q, y]), P([ab - b * q, y])], { w: 1.4, nurWenn: nw });
+    L(e, k, [P([ab, y - 0.025]), P([ab, y + 0.025])], { w: 1.4, nurWenn: nw });
   }
 }
 /* Kennzeichen am Rand eines Schaltzeichens (Festlegung der Lehrkraft 27.11.2026: nichts überdecken, bei keinem Zoomwert):
@@ -715,11 +720,12 @@ const DR = { b: 0.16, unten: 0.10, oben: 0.087 };   // Rahmen um eine Steckdose:
   const FARBE = { N: { col: A.N }, PE: { col: A.PE, dash: [7, 7], gnge: true }, L: { col: A.L }, S: { col: A.S } };
   const b = (k, pts, ader) => L(e, k, pts, { w, ...FARBE[ader] });
   const vN = 2.205, vPE = 2.135, vL = 2.065, vS = 1.995;          // Bahnen in ZW-o (7 cm Abstand)
-  const uN = 1.01, uPE = 1.07, uL = 1.13, uS = 1.19;               // senkrecht in ZS-t neben der Tür (6 cm)
+  const uN = 1.01, uPE = 1.07, uL = 1.13, uS = 1.25;               // senkrecht in ZS-t neben der Tür (6 cm); uS rechts neben dem Rahmen Q1/X1
   const box = (k, u0, v0, u1, v1) => L(e, k, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], { w: 1.4, zu: true });
   b('W', [[0.0, vN], [T, vN]], 'N'); b('W', [[0.0, vPE], [T, vPE]], 'PE'); b('W', [[0.0, vL], [T, vL]], 'L');
   TX(e, 'W', 0, vN, 'N', { cls: 'lbl-xs', anchor: 'end', dx: -6, dy: 8 }); TX(e, 'W', 0, vPE, 'PE', { cls: 'lbl-xs', anchor: 'end', dx: -40, dy: 8 }); TX(e, 'W', 0, vL, 'L1', { cls: 'lbl-xs', anchor: 'end', dx: -6, dy: 8 });
-  b('W', [[uS, 1.22], [uS, vS], [T, vS]], 'S');
+  const uQ0 = 1.145, uQ1 = 1.215, vQ = 1.08;                       // Q1 waagerecht: Wurzel links, fester Kontakt rechts, Betätigung von oben
+  b('W', [[uQ1, vQ], [uS, vQ], [uS, vS], [T, vS]], 'S');
   b('N', [[0, vS], [1.18, vS], [1.18, H]], 'S');                   // geschalteter Leiter zur Leuchte
   // N, PE, L1 weiter zu X2: ZW-o → senkrecht in ZS-e → ZW-u → um die Ecke (ohne Kreuzung)
   const vbX2 = 0.14;
@@ -734,8 +740,8 @@ const DR = { b: 0.16, unten: 0.10, oben: 0.087 };   // Rahmen um eine Steckdose:
   b('W', [[uL, vL], [uL, vbX1]], 'L'); DOT(e, 'W', [uL, vL]);
   // Q1: Schließer, handbetätigt mit Raste – rechts neben X1, damit der geschaltete Leiter nichts kreuzt
   box('W', 0.91, 0.74, 1.23, 1.33); L(e, 'W', [[0.91, 1.00], [1.23, 1.00]], { w: 1.4, dash: [14, 4, 2, 4] });   // so breit wie die Steckdosenrahmen, mittig um X1; Betätigung ragt hinaus (wie Musterlösung)
-  DOT(e, 'W', [uL, 1.08]); b('W', [[uL, 1.08], [uS, 1.08], [uS, 1.12]], 'L');
-  schliesser(e, 'W', uS, 1.12, 1.22, 1);
+  DOT(e, 'W', [uL, vQ]); b('W', [[uL, vQ], [uQ0, vQ]], 'L');
+  schliesser(e, 'W', uQ0, vQ, vQ + (uQ1 - uQ0), -1, true);   // Betätigung von oben (Festlegung der Lehrkraft 30.11.2026)
   dose3(e, 'W', [uN, uPE, uL], vbX1);
   // X4: Abzweig nach oben zur Leuchte
   box('N', 1.10, 1.94, 1.42, 2.27);
@@ -752,7 +758,7 @@ const DR = { b: 0.16, unten: 0.10, oben: 0.087 };   // Rahmen um eine Steckdose:
   box('E', 0.80 - DR.b, vbX2 - DR.unten, 0.80 + DR.b, vbX2 + DR.oben); dose3(e, 'E', [0.74, 0.80, 0.86], vbX2);
   // Stromkreis bei geschlossenem Q1: L1 → Q1 → geschalteter Leiter → E1 → N (rot hinterlegt, pulsiert)
   const weg = (k, pts) => EB[e].push({ t: 'L', k, pts, w: 3.5, col: '#FF0000', nurWenn: 'an', lauf: true });   // laufende rote Strichlinie L1 → E1 → N (Wunsch der Lehrkraft 27.11.2026)
-  weg('W', [[0, vL], [uL, vL], [uL, 1.08], [uS, 1.08], [uS, vS], [T, vS]]); weg('N', [[0, vS], [1.18, vS], [1.18, H]]);
+  weg('W', [[0, vL], [uL, vL], [uL, vQ], [uS, vQ], [uS, vS], [T, vS]]); weg('N', [[0, vS], [1.18, vS], [1.18, H]]);
   weg('C', [[1.18, 0], [1.18, 0.80], [1.32, 0.80], [1.32, 0]]); weg('N', [[1.32, H], [1.32, vN], [0, vN]]); weg('W', [[T, vN], [0, vN]]);
   const lab = (k, u, v, html, dx, dy) => TX(e, k, u, v, html, { cls: 'lbl', dx, dy });
   void lab;
@@ -1405,7 +1411,7 @@ function schalterMarke() {
   const st = STATIONEN[S.station - 1], ebn = st.ebenen;
   const feld = ebn.fertig ? (S.modern ? [G.Q1.u - 0.06, G.Q1.v - 0.06, G.Q1.u + 0.06, G.Q1.v + 0.06] : [G.Q1.u - 0.06, G.Q1.v - 0.135, G.Q1.u + 0.06, G.Q1.v + 0.06])
     : ebn.ues ? [0.96, CFG.symLage.Q1 - 0.07, 1.22, CFG.symLage.Q1 + 0.19]
-    : ebn.slp ? (S.modern ? [0.93, 1.06, 1.10, 1.28] : [1.14, 1.04, 1.34, 1.30]) : null;
+    : ebn.slp ? (S.modern ? [0.93, 1.06, 1.10, 1.28] : [1.12, 1.03, 1.30, 1.26]) : null;
   const an = SCHALTBAR.includes(S.station) && feld && flaechenSichtbar.W && Math.max(V.eb.fertig, V.eb.ues, V.eb.slp, V.eb.fertigM, V.eb.uesM, V.eb.slpM, V.eb.fertigA, V.eb.fertigMA) > 0.5;
   show(schalterRahmen, false); show(schalterHinweis, an && !S.iad);   // ohne gestrichelten Rahmen – der Hinweis steht daneben (Wunsch der Lehrkraft 27.11.2026)
   schalterBox = null;
