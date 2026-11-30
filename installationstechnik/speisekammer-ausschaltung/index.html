@@ -697,6 +697,14 @@ function schliesser(e, k, u, v0, v1, s, waag = false) {
     L(e, k, [P([mx - vv, y]), P([mx, y - 0.014]), P([mx + vv, y])], { w: 1.4, nurWenn: nw });
     for (const [a, b] of [[27, 17], [10, 0]]) L(e, k, [P([ab - a * q, y]), P([ab - b * q, y])], { w: 1.4, nurWenn: nw });
     L(e, k, [P([ab, y - 0.025]), P([ab, y + 0.025])], { w: 1.4, nurWenn: nw });
+    if (an) {
+      /* Kennzeichen „betätigt“ wie \Betaetigt (Skill schaltzeichen, kh-schaltzeichen.sty, Kh 16.10.2026): Doppelpfeil gegenüber
+         der Betätigung, Spitze in Zeichenrichtung (zum festen Kontakt). Eingeblendet, wenn Q1 geschlossen ist (Wunsch der
+         Lehrkraft 30.11.2026). Maße wie im Makro, 1 cm ≙ 0,13 m; Abstand vom Kontakt etwas kleiner, damit er nicht an L1 stößt. */
+      const a0 = -s * 0.036, bm = h / 2;
+      for (const d of [-0.004, 0.004]) L(e, k, [P([a0 + d, bm - 0.029]), P([a0 + d, bm + 0.031])], { w: 1.4, nurWenn: 'an' });
+      L(e, k, [P([a0 + 0.012, bm + 0.018]), P([a0, bm + 0.042]), P([a0 - 0.012, bm + 0.018])], { w: 1.4, nurWenn: 'an' });
+    }
   }
 }
 /* Kennzeichen am Rand eines Schaltzeichens (Festlegung der Lehrkraft 27.11.2026: nichts überdecken, bei keinem Zoomwert):
@@ -1636,10 +1644,15 @@ function iadZeichnen() {
     ln([[mx - vv, m[1]], [mx, m[1] + 10], [mx + vv, m[1]]], '#111', 1.6);
     for (const [a, b] of [[27, 17], [10, 0]]) ln([[xb - a * eh, m[1]], [xb - b * eh, m[1]]], '#111', 1.6);
     ln([[xb, m[1] - 17], [xb, m[1] + 17]], '#111', 1.6);
-    tx(x + 16, (yo + yu) / 2 + 10, 'Q1', 'lbl', 'start');
-    tx(x + 66, (yo + yu) / 2 + 8, an ? 'Q1 anklicken: aus' : 'Q1 anklicken: ein', 'lbl-xs', 'start');
-    IAD.q1 = [xb - 20, yo - 25, x + 270, yu + 25];
-    h.push(`<rect x="${xb - 20}" y="${yo - 25}" width="${x + 290 - xb}" height="${yu - yo + 50}" fill="transparent" style="cursor:pointer"/>`);
+    if (an) {   // Kennzeichen „betätigt“ (\Betaetigt): Doppelpfeil gegenüber der Betätigung, Spitze zum festen Kontakt (30.11.2026)
+      const xp = x + 33, yc = (yo + yu) / 2;
+      for (const d of [-3, 3]) ln([[xp + d, yc + 23], [xp + d, yc - 25]], '#111', 1.6);
+      ln([[xp + 9, yc - 14], [xp, yc - 33], [xp - 9, yc - 14]], '#111', 1.6);
+    }
+    tx(x + 56, (yo + yu) / 2 + 10, 'Q1', 'lbl', 'start');
+    tx(x + 106, (yo + yu) / 2 + 8, an ? 'Q1 anklicken: aus' : 'Q1 anklicken: ein', 'lbl-xs', 'start');
+    IAD.q1 = [xb - 20, yo - 25, x + 310, yu + 25];
+    h.push(`<rect x="${xb - 20}" y="${yo - 25}" width="${x + 330 - xb}" height="${yu - yo + 50}" fill="transparent" style="cursor:pointer"/>`);
     const r = 32;
     ader([[x, yu], [x, yE - r]], 'S'); ader([[x, yE + r], [x, yN]], 'N'); punkt(x, yN);
     h.push(`<circle cx="${x}" cy="${yE}" r="${r}" fill="${an ? '#FFE36B' : '#fff'}" stroke="#111" stroke-width="2.4"/>`);
