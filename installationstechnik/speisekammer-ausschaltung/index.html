@@ -713,8 +713,9 @@ function dose3(e, k, xs, vb) {   // Schutzkontaktsteckdose allpolig: drei Bögen
 }
 /* Einheitsrahmen im SLP izD (Wünsche der Lehrkraft 30.11.2026: alle Dosen gleich groß, möglichst quadratisch; Q1 und X1 gleich
    groß): 0,32 × 0,32 für Q1, X1, X2, E1, X3, X4 und jedes Fach einer Mehrfachsteckdose; Q1/X1 = zwei Quadrate übereinander.
-   Steckdose mittig: das Zeichen reicht von vb − 0,024 bis vb + 0,035. */
-const DR = { b: 0.16, unten: 0.1545, oben: 0.1655 };   // Rahmen um eine Steckdose: halbe Breite, unter und über dem Querstrich
+   Das Steckdosenzeichen reicht von vb − 0,024 bis vb + 0,035; es sitzt 0,04 unter der Rahmenmitte (Wunsch der Lehrkraft
+   30.11.2026: „Halbkreise etwas tiefer in den Rahmen“). */
+const DR = { b: 0.16, unten: 0.1145, oben: 0.2055 };   // Rahmen um eine Steckdose: halbe Breite, unter und über dem Querstrich
 (function stromlauf() {
   /* Adern farbig (Wunsch der Lehrkraft 27.11.2026): N blau, L1 braun, PE grün-gelb, geschalteter Leiter schwarz.
      Kreuzungen: N, PE und L1 laufen in X3 nach links, unten und rechts – jedes Paar muss sich dort einmal kreuzen (3),
@@ -735,17 +736,17 @@ const DR = { b: 0.16, unten: 0.1545, oben: 0.1655 };   // Rahmen um eine Steckdo
      herunter, zweigt bei vA zur Wurzel des Schalters ab und läuft weiter zur Steckdose X1 (deren L-Anschluss deshalb links).
      Der Lampendraht verlässt den festen Kontakt oben und geht gerade auf uQ zurück zu X3. */
   const uQ = 0.945, vA = 1.06;
-  b('W', [[uQ, 1.22], [uQ, vS], [T, vS]], 'S'); DOT(e, 'W', [1.20, vS]);
+  b('W', [[uQ, 1.22], [uQ, vS], [T, vS]], 'S'); DOT(e, 'W', [uQ, vS]);   // Klemmenpunkt auf dem rechten Winkel (Wunsch der Lehrkraft 30.11.2026)
   /* An der Leuchte N links, Lampendraht rechts (Wunsch der Lehrkraft 30.11.2026): so kreuzt sich der Strompfad nicht selbst. */
   b('N', [[0, vS], [1.32, vS], [1.32, H]], 'S'); DOT(e, 'N', [1.32, vS]);   // geschalteter Leiter zur Leuchte, Klemme in X4
   // N, PE, L1 weiter zu X2: ZW-o → senkrecht in ZS-e → ZW-u → um die Ecke (ohne Kreuzung)
-  const vbX2 = 0.165;   // Rahmen 0,32 hoch über dem Fußboden; Bahnen in ZW-u darüber (N 0,44 · PE 0,40 · L 0,36)
+  const vbX2 = 0.125;   // Rahmen 0,32 hoch über dem Fußboden; Bahnen in ZW-u darüber (N 0,44 · PE 0,40 · L 0,36)
   b('N', [[0, vN], [2.40, vN], [2.40, 0.44], [B, 0.44]], 'N'); b('E', [[0, 0.44], [0.86, 0.44], [0.86, vbX2]], 'N');
   b('N', [[0, vPE], [2.33, vPE], [2.33, 0.40], [B, 0.40]], 'PE'); b('E', [[0, 0.40], [0.80, 0.40], [0.80, vbX2]], 'PE');
   b('N', [[0, vL], [2.26, vL], [2.26, 0.36], [B, 0.36]], 'L'); b('E', [[0, 0.36], [0.74, 0.36], [0.74, vbX2]], 'L');
   // X3: Abzweige nach unten zu Q1/X1
-  box('W', 0.935, 1.94, 1.255, 2.26);
-  const vbX1 = 0.8345;   // Steckdose mittig im unteren Quadrat der Kombination
+  box('W', 0.91, 1.94, 1.23, 2.26);   // genau über dem Rahmen Q1/X1 (Wunsch der Lehrkraft 30.11.2026)
+  const vbX1 = 0.7945;   // Steckdose im unteren Quadrat der Kombination, 0,04 unter der Mitte
   b('W', [[uN, vN], [uN, vbX1]], 'N'); DOT(e, 'W', [uN, vN]);
   b('W', [[uPE, vPE], [uPE, vbX1]], 'PE'); DOT(e, 'W', [uPE, vPE]);
   b('W', [[uL, vL], [uL, vbX1]], 'L'); DOT(e, 'W', [uL, vL]);
@@ -773,7 +774,7 @@ const DR = { b: 0.16, unten: 0.1545, oben: 0.1655 };   // Rahmen um eine Steckdo
   weg('C', [[1.32, 0], [1.32, 0.80], [1.18, 0.80], [1.18, 0]]); weg('N', [[1.18, H], [1.18, vN], [0, vN]]); weg('W', [[T, vN], [0, vN]]);
   const lab = (k, u, v, html, dx, dy) => TX(e, k, u, v, html, { cls: 'lbl', dx, dy });
   void lab;
-  bmk(e, 'W', 0.93, 1.94, 'X3'); bmk(e, 'W', 0.91, 1.00, 'Q1', true); bmk(e, 'W', 0.91, 0.68, 'X1');   // Kombination: Q1 über, X1 unter der Trennlinie
+  bmk(e, 'W', 0.91, 1.94, 'X3'); bmk(e, 'W', 0.91, 1.00, 'Q1', true); bmk(e, 'W', 0.91, 0.68, 'X1');   // Kombination: Q1 über, X1 unter der Trennlinie
   bmk(e, 'N', 1.10, 1.94, 'X4'); bmk(e, 'C', 1.09, 0.64, 'E1'); bmk(e, 'E', 0.80 - DR.b, vbX2 - DR.unten, 'X2');
 })();
 
@@ -927,7 +928,7 @@ const anschlussU = (d) => { const us = dosenU(d), i = SD.indexOf(d); return i < 
   box('C', 1.16, 0.36, 1.48, 0.68); box('W', 0.87, 1.00, 1.19, 1.32);   // so breit wie die Steckdosenrahmen
   bmk(e, 'W', 0.87, 1.00, 'Q1'); bmk(e, 'C', 1.16, 0.68, 'E1');   // Decke an der Türwand: unten links = kleines u, großes v
   // Steckdosen: eigene L1, N, PE von unten in ZS-e, in ZW-u zu X1; dort je Ader eine zweite, schräg angesetzte Ader zu X2
-  const ORD = ['N', 'PE', 'L'], lv = { N: 0.37, PE: 0.41, L: 0.45 }, vb = 0.16,   // Rahmen 0,32 hoch, Bahnen darüber in ZW-u (30.11.2026)
+  const ORD = ['N', 'PE', 'L'], lv = { N: 0.37, PE: 0.41, L: 0.45 }, vb = 0.12,   // Rahmen 0,32 hoch, Bahnen darüber in ZW-u (30.11.2026)
         zul = { L: 1.40, PE: 1.45, N: 1.50 };
   for (const a of ORD) b('W', [[zul[a], 0], [zul[a], lv[a]]], a);
   /* Mehrfachsteckdosen: jede Steckdose wird gezeichnet, nebeneinander im gemeinsamen Rahmen (Festlegung der Lehrkraft 27.11.2026);
