@@ -575,14 +575,14 @@ const bodenPt = (x, y) => [x, T - y];
   symbol(e3, 'F', 'leuchte', bodenAbb(PL.E1, [0, 1]));
   symbol(e3, 'F', 'steckdose', bodenAbb([B - 0.06, PL.X2[1]], [1, 0]));
   void lab3; bezP(e3, [Q1w[0], Q1w[1] - 0.042], [0, -1], 'Q1'); bezP(e3, [X1w[0] + 0.10, X1w[1] - 0.045], [0, -1], 'X1');
-  bezP(e3, [PL.E1[0] - 0.08, PL.E1[1]], [-1, 0], 'E1'); bezP(e3, [B - 0.21, PL.X2[1]], [-1, 0], 'X2');
+  bezP(e3, [PL.E1[0] - 0.08, PL.E1[1]], [-1, 0], 'E1'); bezP(e3, [B - 0.165, PL.X2[1]], [-1, 0], 'X2');   // an der linken Kante des Zeichens (30.11.2026)
   const e4 = 'plan4', lab4 = (p, html, dx, dy) => TX(e4, 'F', p[0], T - p[1], html, { cls: 'lbl', dx, dy });
   symbol(e4, 'F', 'schalter', bodenAbb(PL.Q1, Q1_60));
   symbol(e4, 'F', 'steckdose', bodenAbb([PL.X1[0] - 0.06, PL.X1[1]], [-1, 0]));   // Anschlussleitung zum Schalter
   symbol(e4, 'F', 'leuchte', bodenAbb(PL.E1, [0, 1]));
   symbol(e4, 'F', 'steckdose', bodenAbb([B - 0.06, PL.X2[1]], [1, 0]));
-  void lab4; bezP(e4, [PL.Q1[0], PL.Q1[1] - 0.042], [0, -1], 'Q1'); bezP(e4, [PL.X1[0] + 0.04, PL.X1[1] + 0.045], [0, 1], 'X1');
-  bezP(e4, [PL.E1[0] - 0.08, PL.E1[1]], [-1, 0], 'E1'); bezP(e4, [B - 0.21, PL.X2[1]], [-1, 0], 'X2');
+  void lab4; bezP(e4, [PL.Q1[0], PL.Q1[1] - 0.042], [0, -1], 'Q1'); bezP(e4, [PL.X1[0] + 0.04, PL.X1[1] - 0.045], [0, -1], 'X1');   // unten wie in Station 3 (Hinweis der Lehrkraft 30.11.2026)
+  bezP(e4, [PL.E1[0] - 0.08, PL.E1[1]], [-1, 0], 'E1'); bezP(e4, [B - 0.165, PL.X2[1]], [-1, 0], 'X2');
   // Installationsschaltplan: Abzweigdosen, Leitungen, Aderzahl, Verlegeart, Zuleitung
   const e = 'planLtg', bp = (p) => bodenPt(p[0], p[1]);
   symbol(e, 'F', 'dose', bodenAbb(PL.X3, [0, 1])); symbol(e, 'F', 'dose', bodenAbb(PL.X4, [0, 1]));
