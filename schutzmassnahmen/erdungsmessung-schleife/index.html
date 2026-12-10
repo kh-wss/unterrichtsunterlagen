@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Erdungswiderstand messen: Schleifenmessung im TT-System</title>
-<meta name="description" content="Schrittfolge zur Schleifenmessung im TT-System: Der Installationstester misst die Spannung zwischen L1 und PE ohne und mit Last. Mit RCD: Prüfstrom 15 mA oder 500 mA.">
+<meta name="description" content="Schrittfolge zur Schleifenmessung im TT-System: Der Installationstester misst die Spannung zwischen L1 und PE ohne und mit Last. Mit RCD: Prüfstrom 15 mA oder 500 mA, Messung umschaltbar auf die Netzimpedanz (L1–N).">
 <style>
 /* LAYOUT-NORM:begin v5 – Quelle: assets/layout-norm.css, Regeln: references/layout.md. In ALLEN Animationen gleich.
    Nicht von Hand ändern: mit scripts/layout_einsetzen.py einsetzen. Festlegung der Lehrkraft, 12.11.2026:
@@ -230,12 +230,13 @@ html.vollbild .vb-ende{display:block;position:fixed;top:10px;left:10px;z-index:2
   <div class="stage" id="stage">
     <svg id="stage-svg" viewBox="0 0 1920 1080" role="img" aria-labelledby="svg-title svg-desc">
       <title id="svg-title">Erdungswiderstand messen: Schleifenmessung im TT-System</title>
-      <desc id="svg-desc">Schaltbild eines TT-Systems: links die Trafostation mit Strangwicklung und Betriebserder, in der Mitte die Leitung mit Leiterwiderstand, rechts das Haus mit RCD, Haupterdungsschiene, Anlagenerder und Steckdose. In der Steckdose steckt ein Installationstester mit Spannungsmesser und zuschaltbarem Prüfwiderstand zwischen L1 und PE. Unten, deckungsgleich in der Ortsachse, das Potential der Erdoberfläche mit den Spannungstrichtern an Anlagenerder und Betriebserder.</desc>
+      <desc id="svg-desc">Schaltbild eines TT-Systems: links die Trafostation mit Strangwicklung und Betriebserder, in der Mitte die Leitung mit Leiterwiderstand, rechts das Haus mit RCD, Haupterdungsschiene, Anlagenerder und Steckdose. In der Steckdose steckt ein Installationstester mit Spannungsmesser und zuschaltbarem Prüfwiderstand zwischen L1 und PE, im letzten Schritt wahlweise zwischen L1 und N. Unten, deckungsgleich in der Ortsachse, das Potential der Erdoberfläche mit den Spannungstrichtern an Anlagenerder und Betriebserder.</desc>
     </svg>
   </div>
 
   <!-- 2 Bedienleiste in Kästen (Layout-Norm v5, layout.md 4). Zeile 1: Steuerung links, Parameter rechts.
-       Auswahlrunde vom 06.12.2026: Schrittfolge mit „Weiter“, danach frei; Steckdose mit RCD, Prüfstrom umschaltbar; steht beim Öffnen bei Schritt 1. -->
+       Auswahlrunde vom 06.12.2026: Schrittfolge mit „Weiter“, danach frei; Steckdose mit RCD, Prüfstrom umschaltbar; steht beim Öffnen bei Schritt 1.
+       Auswahl vom 10.12.2026: Messung umschaltbar zwischen L1–PE (Schleifenimpedanz) und L1–N (Netzimpedanz). -->
   <div class="controls" id="controls" role="toolbar" aria-label="Bedienung">
     <div class="row">
       <div class="kasten steuerung" role="group" aria-labelledby="lg-steuerung"><span class="lg" id="lg-steuerung">Steuerung</span>
@@ -255,6 +256,11 @@ html.vollbild .vb-ende{display:block;position:fixed;top:10px;left:10px;z-index:2
         </div>
       </div>
       <div class="kasten parameter" role="group" aria-labelledby="lg-param"><span class="lg" id="lg-param">Parameter</span>
+        <span class="cap">Messung</span>
+        <div class="seg" id="seg-mess" role="group" aria-label="Messung des Testers">
+          <button type="button" data-netz="0" aria-pressed="true" title="Schleifenimpedanz: Last zwischen L1 und PE">L1–PE</button>
+          <button type="button" data-netz="1" aria-pressed="false" title="Netzimpedanz: Last zwischen L1 und N">L1–N</button>
+        </div>
         <span class="cap">Prüfstrom <i>I</i></span>
         <div class="seg" id="seg-strom" role="group" aria-label="Prüfstrom des Testers">
           <button type="button" data-gross="0" aria-pressed="true" title="kleiner Prüfstrom: höchstens die Hälfte von I_Δn, der RCD löst nicht aus">15&#8239;mA</button>
@@ -275,8 +281,8 @@ html.vollbild .vb-ende{display:block;position:fixed;top:10px;left:10px;z-index:2
     </div>
     <details class="keys">
       <summary>Tastatur und Verlinken</summary>
-      <div class="hint"><kbd>Leertaste</kbd> oder <kbd>Bild↓</kbd> weiter · <kbd>Bild↑</kbd> zurück · <kbd>1</kbd>–<kbd>6</kbd> Schritt · in Schritt 6: <kbd>L</kbd> Last ein/aus, <kbd>I</kbd> Prüfstrom 15&#8239;mA oder 500&#8239;mA · <kbd>P</kbd> Pause · <kbd>F</kbd> Vollbild · <kbd>Esc</kbd> Vollbild beenden.
-        Ein Zustand lässt sich verlinken, z.&nbsp;B. <code>#s4</code> (Schritt 4), <code>#s6g</code> (Schritt 6 mit 500&#8239;mA) oder <code>#s6a</code> (Schritt 6, Last aus).</div>
+      <div class="hint"><kbd>Leertaste</kbd> oder <kbd>Bild↓</kbd> weiter · <kbd>Bild↑</kbd> zurück · <kbd>1</kbd>–<kbd>6</kbd> Schritt · in Schritt 6: <kbd>L</kbd> Last ein/aus, <kbd>I</kbd> Prüfstrom 15&#8239;mA oder 500&#8239;mA, <kbd>M</kbd> Messung L1–PE oder L1–N · <kbd>P</kbd> Pause · <kbd>F</kbd> Vollbild · <kbd>Esc</kbd> Vollbild beenden.
+        Ein Zustand lässt sich verlinken, z.&nbsp;B. <code>#s4</code> (Schritt 4), <code>#s6g</code> (Schritt 6 mit 500&#8239;mA), <code>#s6a</code> (Schritt 6, Last aus) oder <code>#s6gn</code> (Schritt 6, Messung L1–N mit 500&#8239;mA).</div>
     </details>
   </div>
 
@@ -321,7 +327,10 @@ const CFG = {
                                             // der Nennspannung 230 V, weil das realistischer ist – der Tester muss U_1 jedes Mal messen.
                                             // Rückmeldung vom 07.12.2026, nachmittags: An der Quelle steht nur das Formelzeichen U_q, ohne Wert (nicht mehr U_0);
                                             // der Wert erscheint am Tester, dort mit Spannungspfeil am Spannungsmesser (U_1 ohne Last, U_2 mit Last).
-  RL: 1,                                    // Leitungen der Schleife zusammen (Außenleiter, Schutzleiter, Trafo) in Ω – überhöht, real etwa 0,1 bis 0,5 Ω
+                                            // Auswahl vom 10.12.2026: beide Messwerte mit zwei Nachkommastellen (235,70 V und 235,13 V).
+  RL: 1,                                    // Außenleiter und Trafo in Ω – überhöht, real etwa 0,1 bis 0,5 Ω; der Schutzleiter im Haus ist vernachlässigt
+  RN: 1,                                    // Neutralleiter in Ω, ebenso überhöht. Auswahl der Lehrkraft, 10.12.2026: In Schritt 6 lässt sich die Messung
+                                            // von L1–PE auf L1–N umschalten (Netzimpedanz Z_i = R_L + R_N); dabei löst der RCD nicht aus.
   RA: 35,                                   // Anlagenerder in Ω – derselbe Erder wie in „Sonde und Hilfserder“
   RB: 2,                                    // Betriebserder in Ω (wie „PEN-Leiter und Anlagenerder“: höchstens 2 Ω)
   Idn: 0.030,                               // Bemessungsdifferenzstrom des RCD in A
@@ -346,24 +355,33 @@ const CFG = {
    RCD: Der Prüfstrom fließt über L1 hin, aber über den PE zurück – nicht über den N. Für den RCD ist er ein
    Differenzstrom. Ist I größer als I_Δn, löst der RCD aus: Dann fließt kein Strom, und am Tester liegt keine Spannung.
    Potentiale gegen Bezugserde (Zählrichtung des Stroms: vom PE in den Anlagenerder, vom Betriebserder zum Sternpunkt):
-       Schutzleiter φ_PE = +I · R_A      Sternpunkt φ_S = −I · R_B      Effektivwerte. */
-function modell(last, gross) {
-  const { U0, RL, RA, RB, Idn } = CFG;
-  const ZS = RL + RA + RB;
+       Schutzleiter φ_PE = +I · R_A      Sternpunkt φ_S = −I · R_B      Effektivwerte.
+   Messung L1–N (Schritt 6, Auswahl der Lehrkraft vom 10.12.2026): Der Tester schaltet die Last zwischen L1 und N.
+       Z_i = R_L + R_N                (Netzimpedanz: Außenleiter und Neutralleiter)
+       U_2 = U_q − I · Z_i            Messwert: Z_i = (U_1 − U_2) / I
+   Der Strom fließt über L1 hin und über den N zurück: Im RCD heben sich beide Ströme auf, er löst nicht aus.
+   Über PE und Erder fließt kein Strom: φ_PE = 0, φ_S = 0, kein Spannungstrichter. */
+function modell(last, gross, netz) {
+  const { U0, RL, RN, RA, RB, Idn } = CFG;
+  const ZS = RL + RA + RB, Zi = RL + RN;
+  const Z = netz ? Zi : ZS;                                           // Impedanz der Schleife, in der gerade gemessen wird
   const Ipruef = gross ? CFG.Igross : CFG.Iklein;
-  const RP = U0 / Ipruef - ZS;
-  const rcdAus = !!last && Ipruef > Idn;                              // RCD hat ausgelöst
+  const RP = U0 / Ipruef - Z;
+  const rcdAus = !!last && !netz && Ipruef > Idn;                     // RCD hat ausgelöst – nur wenn der Strom über den PE zurückfließt
   const I = last && !rcdAus ? Ipruef : 0;
-  const U1 = U0, U2 = rcdAus ? 0 : U0 - I * ZS;                       // U2: Spannung am Tester im jetzigen Zustand
+  const IE = netz ? 0 : I, IN = netz ? I : 0;                         // Rückweg: über PE und Erder oder über den N
+  const U1 = U0, U2 = rcdAus ? 0 : U0 - I * Z;                        // U2: Spannung am Tester im jetzigen Zustand
   const dU = I > 0 ? U1 - U2 : 0;
-  return { last: !!last, gross: !!gross, ZS, Ipruef, RP, rcdAus, I, U1, U2, dU, ZSmess: I > 0 ? dU / I : null,
-           UL: I * RL, UA: I * RA, UB: I * RB, phiPE: I * RA, phiS: -I * RB, mehr: ZS / RA - 1, UBmax: ZS * Idn };
+  const Zmess = I > 0 ? dU / I : null;
+  return { last: !!last, gross: !!gross, netz: !!netz, ZS, Zi, Z, Ipruef, RP, rcdAus, I, IE, IN, U1, U2, dU, Zmess, ZSmess: netz ? null : Zmess,
+           UL: I * RL, UN: IN * RN, UA: IE * RA, UB: IE * RB, phiPE: IE * RA, phiS: -IE * RB, mehr: ZS / RA - 1, UBmax: ZS * Idn,
+           Ik: U0 / Zi, IF: U0 / ZS };                                // Kurzschlussstrom L1–N · Fehlerstrom L1–PE (ohne RCD)
 }
 
 /* ================= 3 Zustand ================= */
-const S = { schritt: 1, last: false, gross: false, werte: true, fluss: true, erkl: true, rech: true, paused: false, qr: false };
+const S = { schritt: 1, last: false, gross: false, netz: false, werte: true, fluss: true, erkl: true, rech: true, paused: false, qr: false };
 const lauf = { off: 0 };                        // nur Zeichnung: Versatz der Laufmarken
-let M = modell(S.last, S.gross);
+let M = modell(S.last, S.gross, S.netz);
 
 /* ================= 4 Hilfen ================= */
 const $ = (s) => document.querySelector(s);
@@ -509,7 +527,7 @@ function formel(g, x, y, teile, size) {
    Oben das Schaltbild: links die Trafostation mit waagerechter Strangwicklung, Sternpunkt S und Betriebserder, in der
    Mitte die Leitung (L1 mit R_L, darunter der N), rechts das Haus mit RCD, Haupterdungsschiene, Anlagenerder und
    Steckdose (Kontakte L1, PE, N). In der Steckdose steckt der Installationstester: Spannungsmesser und zuschaltbarer
-   Prüfwiderstand R_P zwischen L1 und PE; der N wird nicht benutzt.
+   Prüfwiderstand R_P zwischen L1 und PE; in Schritt 6 wahlweise zwischen L1 und N (die Leitung im Tester springt um).
    Schaltzeichen nach dem Hausstil (schaltzeichen, Tabellenbuch S. 86–89): Widerstand als Rechteck 3 : 1, Wicklungsstrang
    mit Bögen, Schließer, Spannungsmesser, Erdung, Steckerbuchse und Steckerstift, Umrahmung als Strich-Punkt-Linie.
    RCD in der Kompaktform R2 des Katalogs (zwei Kontakte ohne Kreuz, Wirkverbindung, Pfeil mit liegendem T) –
@@ -564,6 +582,7 @@ erdzeichen(XQ, YG + 102);
 widerstand(XR, YL, 132);
 wire(`M ${XR + 66} ${YL} L ${XC - KW} ${YL} M ${XC + KW} ${YL} L ${XTL} ${YL} L ${XTL} ${K.L} L ${XB} ${K.L}`);
 wire(`M ${XQ} ${YN} L ${XC - KW} ${YN} M ${XC + KW} ${YN} L ${XB} ${YN}`);
+widerstand(XR, YN, 132);                                               // R_N, unter R_L
 // Im Haus: Haupterdungsschiene mit dem Schutzleiter zur Steckdose; Erdungsleiter hinab zum Anlagenerder (kreuzt den N ohne Punkt)
 el('line', { x1: XH - 36, y1: YB, x2: XH + 60, y2: YB, stroke: C.ink, 'stroke-width': 9, 'stroke-linecap': 'round' }, gWire);
 wire(`M ${XH + 60} ${YB} L ${XB} ${YB}`);
@@ -572,9 +591,11 @@ widerstand(XH, YG + 57, 72, true);
 erdzeichen(XH, YG + 102);
 for (const y of [K.L, K.PE, K.N]) { buchse(XB, y); stecker(y); }
 knoten(XQ, YN);
-// Tester: L1 oben (Höhe des Kontakts), PE zur unteren Schiene; dazwischen der Spannungsmesser und der Lastzweig (Schließer, R_P)
+// Tester: L1 oben (Höhe des Kontakts), PE oder N zur unteren Schiene; dazwischen der Spannungsmesser und der Lastzweig (Schließer, R_P)
 wire(`M ${XST} ${K.L} L ${XLD} ${K.L} L ${XLD} ${K.L + 18}`);
-wire(`M ${XST} ${K.PE} L ${XPE} ${K.PE} L ${XPE} ${YTU} L ${XLD} ${YTU} L ${XLD} 564`);
+wire(`M ${XPE} ${YTU} L ${XLD} ${YTU} L ${XLD} 564`);
+const leitPE = wire(`M ${XST} ${K.PE} L ${XPE} ${K.PE} L ${XPE} ${YTU}`);   // Messung L1–PE
+const leitN = wire(`M ${XST} ${K.N} L ${XPE} ${K.N} L ${XPE} ${YTU}`);      // Messung L1–N: nur eine der beiden Leitungen ist sichtbar
 wire(`M ${XVM} ${K.L} L ${XVM} 474 M ${XVM} 518 L ${XVM} ${YTU}`);
 el('circle', { cx: XVM, cy: 496, r: 22, fill: '#fff', stroke: C.ink, 'stroke-width': 4 }, gWire);
 txt(XVM, 507, 'V', { class: 'lbl', 'text-anchor': 'middle' }, gWire);
@@ -594,6 +615,8 @@ txt(XQ + 34, YG + 42, 'Betriebserder', { class: 'lbl-xs sans muted halo-e' }, gL
 txt(XH + 42, YG + 42, 'Anlagenerder', { class: 'lbl-xs sans muted halo-e' }, gLbl);
 const lRB = txt(XQ + 34, YG + 90, '', { class: 'lbl halo-e' }, gLbl), lRA = txt(XH + 42, YG + 90, '', { class: 'lbl halo-e' }, gLbl);
 const lRL = txt(XR - 62, YL - 36, '', { class: 'lbl' }, gLbl);
+const lRN = txt(XR - 78, YN + 74, '', { class: 'lbl' }, gLbl);          // unter dem N: darüber steht ab Schritt 5 die Rechnung
+const lModus = txt(TST.x + 8, TST.y - 14, '', { class: 'lbl-s sans' }, gLbl);   // über dem Tester: welche Messung
 txt(700, YL - 36, 'Netzsystem: TT', { class: 'lbl-s sans' }, gLbl);
 const lRP = txt(XLD + 24, 538, '', { class: 'lbl-s' }, gLbl), lLast = txt(XLD + 44, 470, '', { class: 'lbl-xs sans muted' }, gLbl);
 txt(XC + 62, 300, 'RCD', { class: 'lbl-s sans fett' }, gLbl);
@@ -618,8 +641,8 @@ for (const y of [YL, YN]) for (const x of [XC - KW, XC + KW]) el('circle', { cx:
 const zunge = el('line', { x1: XLD, y1: 484, stroke: C.ink, 'stroke-width': 5, 'stroke-linecap': 'round' }, gDyn);
 // Spannungsmesser im Tester: Anzeige daneben; darüber der gemerkte Leerlaufwert
 const pfUm = makeArrow(gDyn, C.u, 5, 24, 9); pfUm.set(XVM + 38, 458, XVM + 38, 534);          // Zählpfeil am Spannungsmesser, von L1 nach PE, länger als das Schaltzeichen
-const lUm = txt(XVM + 56, 506, '', { class: 'lbl-s c-u' }, gLbl);
-const lMerk = txt(TST.x + 250, TST.y + 25, '', { class: 'lbl-xs sans' }, gLbl);
+const lUm = txt(XVM + 56, 510, '', { class: 'lbl-s c-u' }, gLbl);
+const lMerk = txt(TST.x + 238, TST.y + 25, '', { class: 'lbl-xs sans' }, gLbl);
 // Strompfeil neben L1 (Richtung fest) mit Beschriftung
 const pfI = makeArrow(gDyn, C.i, 5, 24, 9); pfI.set(762, 258, 852, 258);
 const lI = txt(807, 294, '', { class: 'lbl c-i', 'text-anchor': 'middle' }, gDyn);
@@ -631,6 +654,8 @@ const pfUA = makeArrow(gSpg, C.u, 5, 24, 9); pfUA.set(XH - 34, YG + 12, XH - 34,
 const lUA = txt(XH + 200, YG + 90, '', { class: 'lbl c-u halo-e' }, gSpg);
 const pfUB = makeArrow(gSpg, C.u, 5, 24, 9); pfUB.set(XQ - 34, YG + 102, XQ - 34, YG + 12);
 const lUB = txt(XQ + 180, YG + 90, '', { class: 'lbl c-u halo-e' }, gSpg);
+const pfUN = makeArrow(gSpg, C.u, 5, 24, 9); pfUN.set(XR + 78, YN + 37, XR - 78, YN + 37);   // im N fließt der Strom zum Sternpunkt zurück
+const lUN = txt(XR + 54, YN + 74, '', { class: 'lbl c-u' }, gSpg);
 
 // ----- Potentialdiagramm (ab Schritt 2): Erdoberfläche als Kurve, Leiterpotentiale als waagerechte Marken -----
 const phiAchse = makeArrow(gDiag, C.ink, 2.2, 20, 6.5); phiAchse.set(D.x0, D.yu, D.x0, D.yo);
@@ -658,19 +683,22 @@ const lPhiPEt = txt(XH + 110, 0, 'Schutzleiter (PE)', { class: 'lbl-xs sans halo
 const markS = el('line', { x1: XQ - 62, x2: XQ + 62, stroke: C.u, 'stroke-width': 5, 'stroke-linecap': 'round' }, gDiag);
 const lPhiS = txt(XQ + 84, 0, '', { class: 'lbl c-u halo' }, gDiag);
 
-// ----- Laufmarken: rote Dreiecke in Zählrichtung des Prüfstroms, ein geschlossener Umlauf -----
+// ----- Laufmarken: rote Dreiecke in Zählrichtung des Prüfstroms, ein geschlossener Umlauf; je Messung ein eigener Weg -----
 const WEG = pfad([[XQ, YN], [XQ, YL], [XTL, YL], [XTL, K.L], [XLD, K.L], [XLD, YTU], [XPE, YTU], [XPE, K.PE], [XH, K.PE], [XH, YE], [XQ, YE], [XQ, YN]]);
+const WEGN = pfad([[XQ, YN], [XQ, YL], [XTL, YL], [XTL, K.L], [XLD, K.L], [XLD, YTU], [XPE, YTU], [XPE, K.N], [XQ, YN]]);   // Messung L1–N: zurück über den N
 const marken = [];
-for (let k = 0; k * CFG.marken.abstand < WEG.L - 20; k++) marken.push(el('polygon', { points: '8,0 -6,-6.5 -6,6.5', fill: C.i }, gMarken));
+for (let k = 0; k * CFG.marken.abstand < Math.max(WEG.L, WEGN.L) - 20; k++) marken.push(el('polygon', { points: '8,0 -6,-6.5 -6,6.5', fill: C.i }, gMarken));
 
-// ----- Rechnung (ab Schritt 5): zwischen Trafostation und Haus -----
+// ----- Rechnung (ab Schritt 5): zwischen Trafostation und Haus, über dem N mit R_N -----
 const lRechT = txt(482, 338, '', { class: 'lbl-s sans muted' }, gRech);
 const gFormel = el('g', {}, gRech);
-const lVgl = txt(482, 462, '', { class: 'lbl-s' }, gRech), lBew = txt(482, 496, '', { class: 'lbl-s' }, gRech);
+const lVgl = txt(482, 430, '', { class: 'lbl-s' }, gRech), lBew = txt(482, 464, '', { class: 'lbl-s' }, gRech);
 
 // ----- Klickfläche: Schließer im Tester (nur in Schritt 6 wirksam), dazu der Knopf in der Bedienleiste und die Taste L -----
-const hitLast = el('rect', { x: XLD - 34, y: K.L + 8, width: 68, height: 72, rx: 12, class: 'hit', tabindex: 0, role: 'button', 'aria-label': 'Last zuschalten oder abschalten' }, gHit);
-const hitRahmen = el('rect', { x: XLD - 34, y: K.L + 8, width: 68, height: 72, rx: 12, class: 'hit-frame', fill: 'none', stroke: '#9aa3ab', 'stroke-width': 1.5, 'stroke-dasharray': '7 6', 'pointer-events': 'none' }, gHit);
+const hitLast = el('rect', { x: XLD - 34, y: K.L + 8, width: 68, height: 56, rx: 12, class: 'hit', tabindex: 0, role: 'button', 'aria-label': 'Last zuschalten oder abschalten' }, gHit);
+const hitRahmen = el('rect', { x: XLD - 34, y: K.L + 8, width: 68, height: 56, rx: 12, class: 'hit-frame', fill: 'none', stroke: '#9aa3ab', 'stroke-width': 1.5, 'stroke-dasharray': '7 6', 'pointer-events': 'none' }, gHit);
+
+const fmtU = (v) => (Math.abs(v) < 5e-7 ? '0 V' : dez(v, 2) + ' V');   // Messwerte des Spannungsmessers: immer zwei Nachkommastellen („235,70 V“, „235,13 V“)
 
 /* ================= 6 Texte je Schritt =================
    Einfache Sprache mit Fachbegriffen (Schulart-Profil Berufsschule): kurze Sätze, ein Gedanke je Satz. */
@@ -678,7 +706,7 @@ const SCHRITTE = [
   { titel: 'Aufbau',
     zeilen: [['Der Tester steckt in der Steckdose zwischen L1 und PE. Das Netz hat den'], ['Betriebserder ', ['R', 'B'], ', das Haus hat den Anlagenerder ', ['R', 'A'], '.']],
     text: ['Im TT-System ist der Sternpunkt des Trafos über den <b>Betriebserder</b> ' + fzH('R', 'B') + ' geerdet. Das Haus hat einen eigenen <b>Anlagenerder</b> ' + fzH('R', 'A') + '. Daran hängen die Haupterdungsschiene und der Schutzleiter (PE).',
-           'Der Installationstester steckt in der Steckdose. Er ist zwischen L1 und PE angeschlossen. Den N benutzt er nicht.',
+           'Der Installationstester steckt in der Steckdose. Er ist zwischen L1 und PE angeschlossen. Den N benutzt er bei dieser Messung nicht.',
            'Erdspieße braucht dieses Verfahren nicht. Der Stromkreis hat einen RCD mit ' + fzH('I', 'Δn') + ' = 30' + NN + 'mA.'] },
   { titel: 'Messung ohne Last',
     zeilen: [['Erste Messung: Der Tester misst die Spannung ohne Last.'], ['Es fließt kein Strom. Im Erdreich gibt es keine Spannung.']],
@@ -702,30 +730,33 @@ const SCHRITTE = [
            'In ' + fzH('Z', 'S') + ' stecken der Anlagenerder, der Betriebserder und die Leitungen. Der Messwert ist deshalb etwas größer als ' + fzH('R', 'A') + '. Er liegt auf der sicheren Seite.',
            'Bedingung im TT-System mit RCD: ' + fzH('R', 'A') + ' · ' + fzH('I', 'Δn') + ' ≤ 50' + NN + 'V. Erfüllt ' + fzH('Z', 'S') + ' die Bedingung, dann erfüllt ' + fzH('R', 'A') + ' sie erst recht.'] },
   { titel: 'Selbst messen',
-    zeilen: [['Schalte die Last ein und aus. Wähle den Prüfstrom: 15 mA oder 500 mA.'], null],
-    text: ['Schalte die Last ein und aus (Knopf oder Klick auf den Schalter im Tester). Wähle den Prüfstrom.',
-           'Mit 500' + NN + 'mA löst der RCD aus. Grund: Der Prüfstrom fließt über L1 hin, aber über den PE zurück – nicht über den N. Für den RCD ist das ein Fehlerstrom.',
-           'Deshalb messen Tester hinter einem RCD mit kleinem Prüfstrom, höchstens mit der Hälfte von ' + fzH('I', 'Δn') + '. Der Spannungsunterschied ist dann sehr klein. Der Tester muss sehr genau messen.'] },
+    zeilen: [['Schalte die Last ein und aus. Wähle Prüfstrom und Messung.'], null],
+    text: ['Schalte die Last ein und aus (Knopf oder Klick auf den Schalter im Tester). Wähle den Prüfstrom und die Messung.',
+           '<b>Messung L1–PE</b> mit 500' + NN + 'mA: Der RCD löst aus. Grund: Der Prüfstrom fließt über L1 hin, aber über den PE zurück – nicht über den N. Für den RCD ist das ein Fehlerstrom.',
+           'Deshalb messen Tester hinter einem RCD mit kleinem Prüfstrom, höchstens mit der Hälfte von ' + fzH('I', 'Δn') + '. Der Spannungsunterschied ist dann sehr klein. Der Tester muss sehr genau messen.',
+           '<b>Messung L1–N:</b> Der Tester schaltet die Last zwischen L1 und N. Der Strom fließt über den N zurück, nicht über die Erder. Das Ergebnis ist die <b>Netzimpedanz</b> ' + fzH('Z', 'i') + '. Der RCD löst dabei nicht aus, auch nicht mit 500' + NN + 'mA.',
+           'Die Netzimpedanz ist viel kleiner als die Schleifenimpedanz ' + fzH('Z', 'S') + ', denn in der Schleife über die Erder steckt ' + fzH('R', 'A') + '. Deshalb ist der Fehlerstrom im TT-System klein: Ein Leitungsschutzschalter löst damit nicht aus, es braucht den RCD.'] },
 ];
 {
-  const m = modell(true, false), g = modell(true, true), ohm = 'Ω';
+  const m = modell(true, false), g = modell(true, true), n = modell(true, true, true), ohm = 'Ω';
   $('#notes').innerHTML = [
-    `Die Quellenspannung ${fzH('U', 'q')} des Trafos steht in der Bühne ohne Wert: Niemand kennt sie vorher, der Tester misst sie als ${fzH('U', '1')}. Gerechnet ist mit ${hw(fmtGeg(CFG.U0, 'V'))}, bewusst krumm (Nennspannung 230${NN}V, zulässig sind 207${NN}V bis 253${NN}V). Der Trafo ist als ideale Spannungsquelle gezeichnet; sein Innenwiderstand steckt in ${fzH('R', 'L')}.`,
-    `Die Schleife ist rein ohmsch gerechnet: ${fzH('Z', 'S')} = ${fzH('R', 'L')} + ${fzH('R', 'A')} + ${fzH('R', 'B')} = ${hw(fmtGeg(CFG.RL, ohm))} + ${hw(fmtGeg(CFG.RA, ohm))} + ${hw(fmtGeg(CFG.RB, ohm))} = ${hw(fmtGeg(m.ZS, ohm))}. ${fzH('R', 'L')} fasst alle Leitungen der Schleife zusammen (Außenleiter, Schutzleiter, Trafo) und ist überhöht; real sind es etwa 0,1 bis 0,5${NN}${ohm} (eigene Abschätzung, Konfidenz mittel).`,
-    `Der Tester stellt den Prüfstrom ein: ${fzH('R', 'P')} = ${fr(fzH('U', 'q'), fzH('I'))} − ${fzH('Z', 'S')}. Bei ${hw(fmtGeg(CFG.Iklein, 'A'))} sind das ${hw(fmtLauf(m.RP, ohm))}, bei ${hw(fmtGeg(CFG.Igross, 'A'))} sind es ${hw(fmtLauf(g.RP, ohm))}.`,
+    `Die Quellenspannung ${fzH('U', 'q')} des Trafos steht in der Bühne ohne Wert: Niemand kennt sie vorher, der Tester misst sie als ${fzH('U', '1')}. Gerechnet ist mit ${hw(fmtU(CFG.U0))}, bewusst krumm (Nennspannung 230${NN}V, zulässig sind 207${NN}V bis 253${NN}V). Der Trafo ist als ideale Spannungsquelle gezeichnet; sein Innenwiderstand steckt in ${fzH('R', 'L')}. Beide Messwerte des Testers stehen mit zwei Nachkommastellen da, weil er ihren Unterschied braucht.`,
+    `Die Schleife ist rein ohmsch gerechnet: ${fzH('Z', 'S')} = ${fzH('R', 'L')} + ${fzH('R', 'A')} + ${fzH('R', 'B')} = ${hw(fmtGeg(CFG.RL, ohm))} + ${hw(fmtGeg(CFG.RA, ohm))} + ${hw(fmtGeg(CFG.RB, ohm))} = ${hw(fmtGeg(m.ZS, ohm))}. ${fzH('R', 'L')} steht für Außenleiter und Trafo und ist überhöht; real sind es etwa 0,1 bis 0,5${NN}${ohm} (eigene Abschätzung, Konfidenz mittel). Der Schutzleiter im Haus ist vernachlässigt.`,
+    `Messung L1–N: ${fzH('Z', 'i')} = ${fzH('R', 'L')} + ${fzH('R', 'N')} = ${hw(fmtGeg(CFG.RL, ohm))} + ${hw(fmtGeg(CFG.RN, ohm))} = ${hw(fmtGeg(n.Zi, ohm))}. Das ist die Netzimpedanz; Hersteller von Testern nennen sie auch Netzinnenimpedanz ${fzH('Z', 'i')} oder ${fzH('Z', 'L–N')}. Der Strom fließt über L1 hin und über den N zurück. Im RCD heben sich beide Ströme auf: Er löst nicht aus, auch nicht mit ${hw(fmtGeg(CFG.Igross, 'A'))}. Über PE und Erder fließt kein Strom, es gibt keinen Spannungstrichter.`,
+    `Auch ${fzH('R', 'N')} ist überhöht. Deshalb ist der Kurzschlussstrom zwischen L1 und N hier nur ${fzH('I', 'k')} = ${hw(fmtLauf(n.Ik, 'A'))}; an einer Steckdose sind es real meist einige hundert Ampere (eigene Abschätzung, Konfidenz mittel). Der Fehlerstrom zwischen L1 und PE wäre ohne RCD ${fzH('I', 'F')} = ${hw(fmtLauf(n.IF, 'A'))}.`,
+    `Der Tester stellt den Prüfstrom ein: ${fzH('R', 'P')} = ${fr(fzH('U', 'q'), fzH('I'))} − ${fzH('Z', 'S')}. Bei ${hw(fmtGeg(CFG.Iklein, 'A'))} sind das ${hw(fmtLauf(m.RP, ohm))}, bei ${hw(fmtGeg(CFG.Igross, 'A'))} sind es ${hw(fmtLauf(g.RP, ohm))}. Bei der Messung L1–N steht ${fzH('Z', 'i')} statt ${fzH('Z', 'S')}: ${hw(fmtLauf(n.RP, ohm))} bei ${hw(fmtGeg(CFG.Igross, 'A'))}.`,
     `RCD: Er darf bis zur Hälfte von ${fzH('I', 'Δn')} nicht auslösen und muss spätestens bei ${fzH('I', 'Δn')} auslösen. Mit ${hw(fmtGeg(CFG.Iklein, 'A'))} bleibt er sicher eingeschaltet, mit ${hw(fmtGeg(CFG.Igross, 'A'))} löst er sofort aus. In der Animation schaltet er sich von selbst wieder ein, sobald die Last weg ist; in Wirklichkeit musst du ihn wieder einschalten.`,
-    `Ohne RCD ergäbe die Messung mit ${hw(fmtGeg(CFG.Igross, 'A'))}: ${fzH('U', '2')} = ${hw(fmtGeg(CFG.U0, 'V'))} − ${hw(fmtGeg(CFG.Igross, 'A'))} · ${hw(fmtGeg(m.ZS, ohm))} = ${hw(fmtGeg(CFG.U0 - CFG.Igross * m.ZS, 'V'))}. Der Schutzleiter läge dabei auf ${hw(fmtGeg(CFG.Igross * CFG.RA, 'V'))} gegen Bezugserde.`,
-    `Mit kleinem Prüfstrom ist der Spannungsunterschied nur ${hw(fmtLauf(m.dU, 'V'))} bei ${hw(fmtGeg(CFG.U0, 'V'))}. Echte Tester messen deshalb über viele Perioden und mitteln; Schwankungen der Netzspannung stören trotzdem (eigene Fachaussage, Konfidenz hoch).`,
+    `Ohne RCD ergäbe die Messung mit ${hw(fmtGeg(CFG.Igross, 'A'))}: ${fzH('U', '2')} = ${hw(fmtU(CFG.U0))} − ${hw(fmtGeg(CFG.Igross, 'A'))} · ${hw(fmtGeg(m.ZS, ohm))} = ${hw(fmtU(CFG.U0 - CFG.Igross * m.ZS))}. Der Schutzleiter läge dabei auf ${hw(fmtGeg(CFG.Igross * CFG.RA, 'V'))} gegen Bezugserde.`,
+    `Mit kleinem Prüfstrom ist der Spannungsunterschied nur ${hw(fmtLauf(m.dU, 'V'))} bei ${hw(fmtU(CFG.U0))}. Echte Tester messen deshalb über viele Perioden und mitteln; Schwankungen der Netzspannung stören trotzdem (eigene Fachaussage, Konfidenz hoch).`,
     `Potentialdiagramm: Die Höhe der Trichter ist maßstäblich. Am Anlagenerder sind auch Form und Breite maßstäblich (Halbkugelerder, ${fzH('ρ', 'E')} = 100${NN}${ohm}m, 31,5${NN}px je Meter wie in „Sonde und Hilfserder“). Am Betriebserder sind Form und Breite nur qualitativ. Trafostation und Haus liegen weit auseinander; die Ortsachse ist unterbrochen.`,
-    `Gezeigt sind Effektivwerte in Zählpfeilrichtung. In Wirklichkeit ist es Wechselstrom, die Laufmarken zeigen nur die Zählrichtung; ihr Tempo ist nicht maßstäblich. Die Spannungspfeile im Schaltbild sind nicht maßstäblich: Sie sind etwas länger als das Bauteil, an dem die Spannung liegt.`,
+    `Gezeigt sind Effektivwerte in Zählpfeilrichtung. In Wirklichkeit ist es Wechselstrom, die Laufmarken zeigen nur die Zählrichtung; ihr Tempo ist nicht maßstäblich. Die Spannungspfeile im Schaltbild sind nicht maßstäblich: Sie sind etwas länger als das Bauteil, an dem die Spannung liegt. ${fzH('U', 'N')} ist hier die Spannung an ${fzH('R', 'N')}, nicht die Nennspannung.`,
     `Bedingung ${fzH('R', 'A')} · ${fzH('I', 'Δn')} ≤ 50${NN}V: DIN VDE 0100-410, Abschnitt 411.5.3. Messung des Erderwiderstands mit einem Fehlerschleifenimpedanz-Messgerät: DIN VDE 0100-600:2017-06, Anhang C, Verfahren C2 – dort wird zwischen Außenleiter und abgeklemmtem Erdungsleiter gemessen, also vor dem RCD.`,
   ].map((s) => `<li>${s}</li>`).join('');
 }
 
 /* ================= 7 Darstellung: Zustand → Bild ================= */
-const fmtU = (v) => fmtGeg(v, 'V');                         // Spannungen am Tester mit bis zu zwei Nachkommastellen: „235,13 V“, „235,7 V“
 function render() {
-  M = modell(S.last, S.gross);
+  M = modell(S.last, S.gross, S.netz);
   const s = S.schritt, ohm = 'Ω', fliesst = M.I > 0;
   // Sichtbarkeit je Schritt
   show(gDiag, s >= 2); show(gSpg, s >= 4 && fliesst); show(gRech, s >= 5);
@@ -735,6 +766,7 @@ function render() {
   lRL.innerHTML = satz(gl('R', 'L', fmtGeg(CFG.RL, ohm)));
   lRA.innerHTML = satz(gl('R', 'A', fmtGeg(CFG.RA, ohm)));
   lRB.innerHTML = satz(gl('R', 'B', fmtGeg(CFG.RB, ohm)));
+  lRN.innerHTML = satz(gl('R', 'N', fmtGeg(CFG.RN, ohm)));
   lUq.innerHTML = satz([['U', 'q']]);
   lIdn.innerHTML = satz(gl('I', 'Δn', fmtGeg(CFG.Idn, 'A')), 25);
   // RCD: Schaltwippen, Wirkverbindung, Pfeil
@@ -744,7 +776,9 @@ function render() {
   wirk.setAttribute('x1', mx); wirk.setAttribute('y1', YL + my + 4); wirk.setAttribute('x2', mx); wirk.setAttribute('y2', YN + my - 4);
   gRcdPf.setAttribute('transform', `translate(${mx} ${YL + my})`);
   lRcd.innerHTML = M.rcdAus ? satz([{ t: 'ausgelöst', c: C.neg, b: true }], 22) : 'eingeschaltet';
-  // Tester: Schließer, Prüfwiderstand, Anzeige des Spannungsmessers
+  // Tester: Anschluss an PE oder N, Schließer, Prüfwiderstand, Anzeige des Spannungsmessers
+  show(leitPE, !M.netz); show(leitN, M.netz);
+  lModus.textContent = M.netz ? 'Messung L1–N' : 'Messung L1–PE';
   zunge.setAttribute('x2', S.last ? XLD : XLD - 19); zunge.setAttribute('y2', S.last ? K.L + 21 : K.L + 26);
   lLast.textContent = S.last ? 'Last ein' : 'Last aus';
   lRP.innerHTML = satz(gl('R', 'P', fmtLauf(M.RP, ohm)), 25);
@@ -756,7 +790,10 @@ function render() {
   lI.innerHTML = satz(gl('I', '', fmtGeg(M.I, 'A')));
   // Spannungsfälle
   if (s >= 4 && fliesst) {
+    for (const e of [pfUA.g, lUA, pfUB.g, lUB]) show(e, M.IE > 0);     // Spannung nur dort, wo Strom fließt: über die Erder …
+    for (const e of [pfUN.g, lUN]) show(e, M.IN > 0);                  // … oder über den N
     lUL.innerHTML = satz(gl('U', 'L', fmtLauf(M.UL, 'V')));
+    lUN.innerHTML = satz(gl('U', 'N', fmtLauf(M.UN, 'V')));
     lUA.innerHTML = satz(gl('U', 'A', fmtLauf(M.UA, 'V')));
     lUB.innerHTML = satz(gl('U', 'B', fmtLauf(M.UB, 'V')));
   }
@@ -768,26 +805,31 @@ function render() {
     const yPE = YF(M.phiPE), ySt = YF(M.phiS);
     markPE.setAttribute('y1', yPE); markPE.setAttribute('y2', yPE);
     lPhiPE.setAttribute('y', yPE - 16); lPhiPE.innerHTML = satz(gl('φ', 'PE', fmtLauf(M.phiPE, 'V')));
-    lPhiPEt.setAttribute('y', yPE - 20); lPhiPEt.setAttribute('x', XH + 380); show(lPhiPEt, fliesst);
+    lPhiPEt.setAttribute('y', yPE - 20); lPhiPEt.setAttribute('x', XH + 380); show(lPhiPEt, M.IE > 0);
     markS.setAttribute('y1', ySt); markS.setAttribute('y2', ySt);
     lPhiS.setAttribute('y', ySt + 36); lPhiS.innerHTML = satz(gl('φ', 'S', fmtLauf(M.phiS, 'V')));
   }
-  // Rechnung
+  // Rechnung: Formel, darunter zwei Zeilen. Messung L1–PE: Z_S mit Vergleich und Bewertung; Messung L1–N: Z_i mit Vergleich
   if (s >= 5) {
-    const zs = [['Z', 'S'], NB + '=' + NB, { z: [['U', '1', C.u], { t: NB + '−' + NB, c: C.ink }, ['U', '2', C.u]], n: [['I', '', C.i]] }];
-    show(gFormel, !M.rcdAus); show(lVgl, true); show(lBew, true);
+    const zs = [M.netz ? ['Z', 'i'] : ['Z', 'S'], NB + '=' + NB, { z: [['U', '1', C.u], { t: NB + '−' + NB, c: C.ink }, ['U', '2', C.u]], n: [['I', '', C.i]] }];
+    show(gFormel, !M.rcdAus);
     if (M.rcdAus) {
       lRechT.innerHTML = satz([{ t: 'Der RCD hat ausgelöst: keine Messung.', c: C.neg, b: true }], 25);
-      lVgl.innerHTML = satz(['Prüfstrom ' + fmtGeg(M.Ipruef, 'A') + ' ist größer als ', ['I', 'Δn'], ' = ' + fmtGeg(CFG.Idn, 'A') + '.'], 25);
+      lVgl.innerHTML = satz(['Prüfstrom ' + fmtGeg(M.Ipruef, 'A') + ' > ', ['I', 'Δn'], ' = ' + fmtGeg(CFG.Idn, 'A')], 25);   // kurz: die Zeile endet vor der Umrahmung des Hauses
       lBew.innerHTML = satz(['Für den RCD ist das ein Fehlerstrom.'], 25);
       lVgl.setAttribute('y', 384); lBew.setAttribute('y', 418);
     } else {
-      lRechT.textContent = fliesst ? 'Der Tester rechnet:' : 'Der Tester rechnet (Last einschalten):';
-      if (S.werte && fliesst) zs.push(NB + '=' + NB, { z: [{ t: fmtLauf(M.dU, 'V'), c: C.u }], n: [{ t: fmtGeg(M.I, 'A'), c: C.i }] }, NB + '=' + NB, { t: fmtLauf(M.ZSmess, ohm), c: C.ink, b: true });
-      formel(gFormel, 482, 404, zs, 30);
-      lVgl.setAttribute('y', 462); lBew.setAttribute('y', 496);
-      lVgl.innerHTML = S.werte && fliesst ? satz(['Vergleich: ', ['R', 'A'], ' = ' + fmtGeg(CFG.RA, ohm) + ' · ', ['Z', 'S'], ' ist ' + fmtProz(M.mehr).replace('+', '') + ' größer'], 25) : '';
-      lBew.innerHTML = S.werte && fliesst ? satz([['Z', 'S'], ' · ', ['I', 'Δn'], ' = ' + fmtGeg(M.ZS, ohm) + ' · ' + fmtGeg(CFG.Idn, 'A') + ' = ' + fmtGeg(M.UBmax, 'V') + ' ≤ ' + fmtGeg(CFG.UL, 'V') + ' ✓'], 25) : '';
+      lRechT.textContent = '';
+      if (S.werte && fliesst) zs.push(NB + '=' + NB, { z: [{ t: fmtLauf(M.dU, 'V'), c: C.u }], n: [{ t: fmtGeg(M.I, 'A'), c: C.i }] }, NB + '=' + NB, { t: fmtLauf(M.Zmess, ohm), c: C.ink, b: true });
+      formel(gFormel, 482, 372, zs, 30);
+      lVgl.setAttribute('y', 430); lBew.setAttribute('y', 464);
+      lVgl.innerHTML = !fliesst ? satz(['Dazu fehlt noch die Messung mit Last.'], 25)
+        : !S.werte ? ''
+        : M.netz ? satz(['Vergleich: ', ['Z', 'S'], ' = ' + fmtGeg(M.ZS, ohm) + ' (über die Erder)'], 25)
+        : satz(['Vergleich: ', ['R', 'A'], ' = ' + fmtGeg(CFG.RA, ohm) + ' · ', ['Z', 'S'], ' ist ' + fmtProz(M.mehr).replace('+', '') + ' größer'], 25);
+      lBew.innerHTML = !fliesst ? ''
+        : M.netz ? satz(['Rückweg über den N: kein Fehlerstrom.'], 25)
+        : S.werte ? satz([['Z', 'S'], ' · ', ['I', 'Δn'], ' = ' + fmtGeg(M.ZS, ohm) + ' · ' + fmtGeg(CFG.Idn, 'A') + ' = ' + fmtGeg(M.UBmax, 'V') + ' ≤ ' + fmtGeg(CFG.UL, 'V') + ' ✓'], 25) : '';
     }
   }
   // Schrittzeile
@@ -803,14 +845,18 @@ function zustand(html) {
   const idn = html ? fzH('I', '\u0394n') : ['I', '\u0394n'], u1 = html ? fzH('U', '1') : ['U', '1'];
   const teile = !S.last ? ['Last aus: Der Tester misst ', u1, ' = ', w(fmtU(M.U1)), '.']
     : M.rcdAus ? ['Prüfstrom ', w(fmtGeg(M.Ipruef, 'A')), ': größer als ', idn, ' = ', w(fmtGeg(CFG.Idn, 'A')), '. Der RCD löst aus.']
+    : M.netz ? ['L1–N mit ', w(fmtGeg(M.Ipruef, 'A')), ': Rückweg über den N. Der RCD bleibt eingeschaltet.']
     : ['Prüfstrom ', w(fmtGeg(M.Ipruef, 'A')), ': Der RCD bleibt eingeschaltet. Die Messung klappt.'];
   return html ? teile.join('') : teile;
 }
 /* Bewegte Teile: nur die Laufmarken */
 function bewegt() {
   if (!(M.I > 0) || !S.fluss) return;
+  const W = M.netz ? WEGN : WEG;
   marken.forEach((e, k) => {
-    const p = aufPfad(WEG, (lauf.off + k * CFG.marken.abstand) % WEG.L);
+    const da = k * CFG.marken.abstand < W.L - 20;                // der Weg über den N ist kürzer: überzählige Marken ausblenden
+    show(e, da); if (!da) return;
+    const p = aufPfad(W, (lauf.off + k * CFG.marken.abstand) % W.L);
     e.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.w})`);
   });
 }
@@ -824,21 +870,31 @@ function texte() {
   const U = (i) => `<span class="u">${fzH('U', i)}</span>`, Is = `<span class="s">${fzH('I')}</span>`;
   let f = '';
   if (s >= 2) f += `<div>ohne Last: ${U('1')} = ${fzH('U', 'q')}` + (S.werte ? `, gemessen: ${U('1')} = <span class="u">${hw(fmtU(M.U1))}</span>` : '') + '</div>';
-  if (s >= 3 && !M.rcdAus) f += `<div>mit Last: ${U('2')} = ${U('1')} − ${Is} · ${fzH('Z', 'S')}` + (S.werte && fliesst ? ` = ${hw(fmtU(M.U1))} − ${hw(fmtGeg(M.I, 'A'))} · ${hw(fmtGeg(M.ZS, ohm))} = <span class="u">${hw(fmtU(M.U2))}</span>` : '') + '</div>';
-  if (s >= 4 && fliesst) f += `<div>${U('1')} − ${U('2')} = ${fzH('U', 'L')} + ${fzH('U', 'A')} + ${fzH('U', 'B')}` + (S.werte ? ` = ${hw(fmtLauf(M.UL, 'V'))} + ${hw(fmtLauf(M.UA, 'V'))} + ${hw(fmtLauf(M.UB, 'V'))} = <span class="u">${hw(fmtLauf(M.dU, 'V'))}</span>` : '') + '</div>';
+  const Zf = M.netz ? fzH('Z', 'i') : fzH('Z', 'S');           // Formelzeichen der gemessenen Schleife
+  if (s >= 3 && !M.rcdAus) f += `<div>mit Last: ${U('2')} = ${U('1')} − ${Is} · ${Zf}` + (S.werte && fliesst ? ` = ${hw(fmtU(M.U1))} − ${hw(fmtGeg(M.I, 'A'))} · ${hw(fmtGeg(M.Z, ohm))} = <span class="u">${hw(fmtU(M.U2))}</span>` : '') + '</div>';
+  if (s >= 4 && fliesst) f += M.netz
+    ? `<div>${U('1')} − ${U('2')} = ${fzH('U', 'L')} + ${fzH('U', 'N')}` + (S.werte ? ` = ${hw(fmtLauf(M.UL, 'V'))} + ${hw(fmtLauf(M.UN, 'V'))} = <span class="u">${hw(fmtLauf(M.dU, 'V'))}</span>` : '') + '</div>'
+    : `<div>${U('1')} − ${U('2')} = ${fzH('U', 'L')} + ${fzH('U', 'A')} + ${fzH('U', 'B')}` + (S.werte ? ` = ${hw(fmtLauf(M.UL, 'V'))} + ${hw(fmtLauf(M.UA, 'V'))} + ${hw(fmtLauf(M.UB, 'V'))} = <span class="u">${hw(fmtLauf(M.dU, 'V'))}</span>` : '') + '</div>';
   if (s >= 5 && fliesst) {
-    f += `<div>${fzH('Z', 'S')} = ${fr(U('1') + ' − ' + U('2'), Is)}` + (S.werte ? ` = ${fr(hw(fmtU(M.U1)) + ' − ' + hw(fmtU(M.U2)), hw(fmtGeg(M.I, 'A')))} = ${fr(`<span class="u">${hw(fmtLauf(M.dU, 'V'))}</span>`, `<span class="s">${hw(fmtGeg(M.I, 'A'))}</span>`)} = <b>${hw(fmtLauf(M.ZSmess, ohm))}</b>` : '') + '</div>';
-    f += `<div>Bewertung: ${fzH('Z', 'S')} · ${fzH('I', 'Δn')}` + (S.werte ? ` = ${hw(fmtGeg(M.ZS, ohm))} · ${hw(fmtGeg(CFG.Idn, 'A'))} = ${hw(fmtGeg(M.UBmax, 'V'))}` : '') + ` ≤ ${hw(fmtGeg(CFG.UL, 'V'))}</div>`;
+    f += `<div>${Zf} = ${fr(U('1') + ' − ' + U('2'), Is)}` + (S.werte ? ` = ${fr(hw(fmtU(M.U1)) + ' − ' + hw(fmtU(M.U2)), hw(fmtGeg(M.I, 'A')))} = ${fr(`<span class="u">${hw(fmtLauf(M.dU, 'V'))}</span>`, `<span class="s">${hw(fmtGeg(M.I, 'A'))}</span>`)} = <b>${hw(fmtLauf(M.Zmess, ohm))}</b>` : '') + '</div>';
+    if (M.netz) {
+      f += `<div>Kurzschluss zwischen L1 und N: ${fzH('I', 'k')} = ${fr(U('1'), fzH('Z', 'i'))}` + (S.werte ? ` = ${fr(hw(fmtU(M.U1)), hw(fmtGeg(M.Zi, ohm)))} = ${hw(fmtLauf(M.Ik, 'A'))}` : '') + '</div>';
+      f += `<div>Zum Vergleich, Fehler zwischen L1 und PE: ${fzH('I', 'F')} = ${fr(U('1'), fzH('Z', 'S'))}` + (S.werte ? ` = ${fr(hw(fmtU(M.U1)), hw(fmtGeg(M.ZS, ohm)))} = ${hw(fmtLauf(M.IF, 'A'))}` : '') + '</div>';
+    } else {
+      f += `<div>Vergleich: ${fzH('Z', 'S')} ist ` + (S.werte ? `${hw(fmtProz(M.mehr).replace('+', ''))} größer als ${fzH('R', 'A')} = ${hw(fmtGeg(CFG.RA, ohm))}` : `etwas größer als ${fzH('R', 'A')}`) + '</div>';
+      f += `<div>Bewertung: ${fzH('Z', 'S')} · ${fzH('I', 'Δn')}` + (S.werte ? ` = ${hw(fmtGeg(M.ZS, ohm))} · ${hw(fmtGeg(CFG.Idn, 'A'))} = ${hw(fmtGeg(M.UBmax, 'V'))}` : '') + ` ≤ ${hw(fmtGeg(CFG.UL, 'V'))}</div>`;
+    }
   }
   if (M.rcdAus) f += `<div>RCD: ${Is} = ${hw(fmtGeg(M.Ipruef, 'A'))} &gt; ${fzH('I', 'Δn')} = ${hw(fmtGeg(CFG.Idn, 'A'))} – ausgelöst, keine Messung</div>`;
   $('#pForm').innerHTML = f; show($('#pForm'), !!f);
-  const z = [[`Prüfstrom (eingestellt)`, hw(fmtGeg(M.Ipruef, 'A'))], [`Bemessungsdifferenzstrom ${fzH('I', 'Δn')}`, hw(fmtGeg(CFG.Idn, 'A'))]];
+  // erste Zeile ohne langes Wort in der Wertspalte: Sonst wird die Tabelle am Handy breiter als die Bühne (Raster der Seite)
+  const z = [[M.netz ? 'Messung der Netzimpedanz' : 'Messung der Schleifenimpedanz', M.netz ? 'L1–N' : 'L1–PE', true], [`Prüfstrom (eingestellt)`, hw(fmtGeg(M.Ipruef, 'A'))], [`Bemessungsdifferenzstrom ${fzH('I', 'Δn')}`, hw(fmtGeg(CFG.Idn, 'A'))]];
   if (s >= 2) z.push([`Spannung ohne Last ${fzH('U', '1')}`, hw(fmtU(M.U1))]);
   if (s >= 3) z.push([`Spannung mit Last ${fzH('U', '2')}`, S.last ? hw(fmtU(M.U2)) : '–']);
   if (s >= 3) z.push([`Strom in der Schleife ${fzH('I')}`, hw(fmtGeg(M.I, 'A'))]);
   if (s >= 4) z.push([`Potential des Schutzleiters ${fzH('φ', 'PE')}`, hw(fmtLauf(M.phiPE, 'V'))], [`Potential des Sternpunkts ${fzH('φ', 'S')}`, mitMinusH(hw(fmtLauf(M.phiS, 'V')))]);
-  if (s >= 5) z.push([`Messwert ${fzH('Z', 'S')}`, fliesst ? hw(fmtLauf(M.ZSmess, ohm)) : '–'], [`Anlagenerder ${fzH('R', 'A')}`, hw(fmtGeg(CFG.RA, ohm))]);
-  $('#vals').innerHTML = z.map(([a, b]) => `<tr><td>${a}</td><td>${S.werte ? b : '–'}</td></tr>`).join('');
+  if (s >= 5) z.push([`Messwert ${Zf}`, fliesst ? hw(fmtLauf(M.Zmess, ohm)) : '–'], [`Anlagenerder ${fzH('R', 'A')}`, hw(fmtGeg(CFG.RA, ohm))]);
+  $('#vals').innerHTML = z.map(([a, b, immer]) => `<tr><td>${a}</td><td>${S.werte || immer ? b : '–'}</td></tr>`).join('');
 }
 
 /* ===== QR-Code rechts oben in der Bühne (Festlegungen der Lehrkraft, 12.11.2026, Animation W) =====
@@ -892,37 +948,39 @@ for (let k = 1; k <= CFG.schritte; k++) {
   $('#seg-schritt').appendChild(b);
 }
 function syncUI() {
-  const frei = S.schritt >= CFG.schritte;                  // Last und Prüfstrom sind erst im letzten Schritt frei
+  const frei = S.schritt >= CFG.schritte;                  // Last, Prüfstrom und Messung sind erst im letzten Schritt frei
   bWeiter.disabled = S.schritt >= CFG.schritte; bZurueck.disabled = S.schritt <= 1;
   bPause.textContent = S.paused ? 'Fortsetzen' : 'Pause'; bPause.setAttribute('aria-pressed', String(S.paused));
   bLast.disabled = !frei; bLast.setAttribute('aria-pressed', String(S.last)); bLast.textContent = S.last ? 'Last abschalten' : 'Last zuschalten';
   bLast.title = frei ? '' : 'frei ab Schritt 6';
   for (const b of $('#seg-schritt').children) b.setAttribute('aria-pressed', String(Number(b.dataset.s) === S.schritt));
   for (const b of $('#seg-strom').children) { b.setAttribute('aria-pressed', String((b.dataset.gross === '1') === S.gross)); b.disabled = !frei; }
+  for (const b of $('#seg-mess').children) { b.setAttribute('aria-pressed', String((b.dataset.netz === '1') === S.netz)); b.disabled = !frei; }
   show(gQR, qrSichtbar()); show(gQRPlatz, qrPlatzSichtbar());
   const tx = (qrSichtbar() || qrPlatzSichtbar()) ? QR_BOX.x0 - 60 : 1872;   // springt beim Umschalten nicht
   titel.setAttribute('x', tx); titelR.setAttribute('x', tx);
 }
-/* Schritte 1 und 2 ohne Last, 3 bis 5 mit Last und kleinem Prüfstrom; in Schritt 6 bleibt, was eingestellt ist. */
+/* Schritte 1 und 2 ohne Last, 3 bis 5 mit Last, kleinem Prüfstrom und Messung L1–PE; in Schritt 6 bleibt, was eingestellt ist. */
 function setSchritt(k, fromUser = true) {
   const neu = clamp(Math.round(k), 1, CFG.schritte);
-  if (neu < CFG.schritte || S.schritt < CFG.schritte) { S.last = neu >= 3; S.gross = false; }
+  if (neu < CFG.schritte || S.schritt < CFG.schritte) { S.last = neu >= 3; S.gross = false; S.netz = false; }
   S.schritt = neu;
   render();
   if (fromUser) writeHash();
 }
 function setLast(an, fromUser = true) { if (S.schritt < CFG.schritte) return; S.last = !!an; render(); if (fromUser) writeHash(); }
 function setGross(an, fromUser = true) { if (S.schritt < CFG.schritte) return; S.gross = !!an; render(); if (fromUser) writeHash(); }
-function reset() { S.schritt = 1; S.last = false; S.gross = false; S.paused = false; lauf.off = 0; render(); writeHash(); }
+function setNetz(an, fromUser = true) { if (S.schritt < CFG.schritte) return; S.netz = !!an; render(); if (fromUser) writeHash(); }
+function reset() { S.schritt = 1; S.last = false; S.gross = false; S.netz = false; S.paused = false; lauf.off = 0; render(); writeHash(); }
 function writeHash() {
-  try { history.replaceState(null, '', '#s' + S.schritt + (S.schritt >= CFG.schritte ? (S.last ? '' : 'a') + (S.gross ? 'g' : '') : '')); } catch (e) { /* Rahmen erlaubt es nicht */ }
+  try { history.replaceState(null, '', '#s' + S.schritt + (S.schritt >= CFG.schritte ? (S.last ? '' : 'a') + (S.gross ? 'g' : '') + (S.netz ? 'n' : '') : '')); } catch (e) { /* Rahmen erlaubt es nicht */ }
 }
 function readHash() {
   try {
-    const h = /^#s(\d)([ag]*)$/.exec(location.hash || '');
+    const h = /^#s(\d)([agn]*)$/.exec(location.hash || '');
     if (h) {
-      S.schritt = clamp(Number(h[1]), 1, CFG.schritte); S.last = S.schritt >= 3; S.gross = false;
-      if (S.schritt >= CFG.schritte) { S.last = !h[2].includes('a'); S.gross = h[2].includes('g'); }
+      S.schritt = clamp(Number(h[1]), 1, CFG.schritte); S.last = S.schritt >= 3; S.gross = false; S.netz = false;
+      if (S.schritt >= CFG.schritte) { S.last = !h[2].includes('a'); S.gross = h[2].includes('g'); S.netz = h[2].includes('n'); }
       return true;
     }
   } catch (e) { /* ignorieren */ }
@@ -934,6 +992,7 @@ bPause.addEventListener('click', () => { S.paused = !S.paused; syncUI(); });
 $('#b-reset').addEventListener('click', reset);
 bLast.addEventListener('click', () => setLast(!S.last));
 for (const b of $('#seg-strom').children) b.addEventListener('click', () => setGross(b.dataset.gross === '1'));
+for (const b of $('#seg-mess').children) b.addEventListener('click', () => setNetz(b.dataset.netz === '1'));
 hitLast.addEventListener('click', () => setLast(!S.last));
 hitLast.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); setLast(!S.last); } });
 const SCHALTER = ['werte', 'fluss', 'erkl', 'rech'];        // Schlüssel in S, zu jedem gehört <input id="chk-…">
@@ -964,6 +1023,7 @@ document.addEventListener('keydown', (e) => {
   else if (e.key >= '1' && e.key <= String(CFG.schritte)) setSchritt(Number(e.key));
   else if (e.key === 'l' || e.key === 'L') setLast(!S.last);
   else if (e.key === 'i' || e.key === 'I') setGross(!S.gross);
+  else if (e.key === 'm' || e.key === 'M') setNetz(!S.netz);
   else if (e.key === 'p' || e.key === 'P') { S.paused = !S.paused; syncUI(); }
   else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
   else if (e.key === 'Escape' && document.documentElement.classList.contains('vollbild')) setVollbild(false);
@@ -982,7 +1042,7 @@ function frame(ts) {
 }
 
 /* ================= 10 Schnittstelle für Prüfung und Export (Pflicht) =================
-   scripts/pruefen.py steuert die Seite nur hierüber: Schrittfolge (schritt, act) und zwei Eingriffe in Schritt 6 (last, gross). */
+   scripts/pruefen.py steuert die Seite nur hierüber: Schrittfolge (schritt, act) und drei Eingriffe in Schritt 6 (last, gross, netz). */
 const params = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(); } })();
 if (params.has('export')) document.documentElement.classList.add('export');
 if (params.get('buehne') === '1') document.documentElement.classList.add('buehne');   // Vorschau für Moodle: nur die Bühne
@@ -999,10 +1059,11 @@ window.anim = {
     else if (name === 'reset') reset();
     else if (name === 'last') setLast(!S.last, false);
     else if (name === 'strom') setGross(!S.gross, false);
+    else if (name === 'messung') setNetz(!S.netz, false);
     return S.schritt;
   },
   opt(key, val) {
-    if (key === 'last') setLast(val, false); else if (key === 'gross') setGross(val, false);
+    if (key === 'last') setLast(val, false); else if (key === 'gross') setGross(val, false); else if (key === 'netz') setNetz(val, false);
     else { S[key] = val; const c = $('#chk-' + key); if (c) c.checked = !!val; render(); }
   },
   advance(sek) { for (let t = 0; t < sek - 1e-9; t += 0.02) step(Math.min(0.02, sek - t)); bewegt(); },
