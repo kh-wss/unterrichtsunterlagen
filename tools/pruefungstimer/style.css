@@ -29,22 +29,29 @@
     --ended: #f87171;
 
     /* ----- Größen -----
-       Volle Größe ab ca. 1375 × 950 px Fensterfläche. In kleineren Fenstern (z. B. Beamer
-       mit 1280 × 800) schrumpfen Werte, Abstände und Uhr gemeinsam, sodass alles ohne
-       Scrollen sichtbar bleibt.
+       Alle Angaben stehen in zwei Zeilen über der Uhr (Klasse/Name und Datum; die vier Werte),
+       die Einstellungen darunter. In kleineren Fenstern (z. B. Beamer mit 1280 × 800)
+       schrumpfen Werte, Abstände und Uhr gemeinsam, sodass alles ohne Scrollen sichtbar bleibt.
 
-       --fit: Höhe, die sich auf Werte, Abstände und Uhr verteilt = Fensterhöhe abzüglich
-       der festen Anteile (Innenabstände, Steuerung). Bei voller Größe belegen diese Teile
-       zusammen 758.4 px; daher die Brüche unten. */
-    --fit: calc(100vh - 12rem);
+       --fit: Höhe, die sich auf Werte, Zeilen und Uhr verteilt = Fensterhöhe abzüglich
+       der festen Anteile (Innenabstände, Steuerung). Bei voller Größe belegen die
+       verteilten Teile zusammen 600 px; daher die Brüche unten. */
+    --fit: calc(100vh - 13rem);
 
-    /* Die vier Werte: höchstens 7.75rem. Drei Spalten mit dreistelliger Dauer sind 10.3-mal so breit. */
-    --value-size: max(1.75rem, min(7.75rem, calc((100vw - 6rem) / 10.3), calc(var(--fit) * 124 / 758.4)));
+    /* QR-Code rechts oben (wie in den Animationen 6 px je Modul bei 1920 px Breite, also rund 14 % der
+       Breite). Rechts im Kopf bleibt dafür eine Spalte frei, damit der eingeblendete Code nichts verdeckt. */
+    --qr-size: clamp(8.5rem, 14vw, 17rem);
+    --qr-edge: 1.25rem;                                               /* Abstand zum Fensterrand */
+    --qr-reserve: calc(var(--qr-size) + var(--qr-edge) + 1.5rem);    /* rechter Innenabstand des Kopfs */
+
+    /* Die vier Werte in einer Zeile: höchstens 7.75rem. Vier Spalten mit dreistelliger Dauer sind 13.5-mal so breit (13.6 mit Reserve). */
+    --value-size: max(1.75rem, min(7.75rem, calc((100vw - 3rem - var(--qr-reserve)) / 13.6), calc(var(--fit) * 124 / 600)));
     --label-size: max(0.65rem, calc(var(--value-size) * 24 / 124));  /* 1.5rem bei voller Größe */
-    --value-gap: calc(var(--value-size) * 112 / 124);                 /* 7rem bei voller Größe */
+    --value-gap: calc(var(--value-size) * 0.7);
+    --title-size: max(1.1rem, calc(var(--value-size) * 0.32));       /* Klasse/Name und Datum */
 
-    --clock-size: max(3rem, min(18rem, 22vw, calc(var(--fit) * 288 / 758.4)));
-    --status-size: max(0.8rem, min(clamp(1.15rem, 1.8vw, 1.6rem), calc(var(--fit) * 25.6 / 758.4)));
+    --clock-size: max(3rem, min(22rem, 22vw, calc(var(--fit) * 352 / 600)));
+    --status-size: max(0.8rem, min(clamp(1.15rem, 1.8vw, 1.6rem), calc(var(--fit) * 25.6 / 600)));
 }
 
 /* ===== Grundlagen ===== */
@@ -110,7 +117,7 @@ button {
 .info-bar {
     background: var(--bar-bg);
     border-bottom: 1px solid var(--border);
-    padding: 1.5rem 3rem;
+    padding: 1.25rem var(--qr-reserve) 1.5rem 3rem;
     flex-shrink: 0;
 }
 
@@ -119,14 +126,57 @@ button {
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 1.5rem;
+    gap: 1.25rem;
 }
 
-/* Anfang, Dauer, Verbleibende Zeit in einer Zeile – Geplantes Ende darunter */
+/* Zeile 1: Klasse oder Name links, Datum rechts */
+.title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2rem;
+    font-size: var(--title-size);
+    line-height: 1.25;
+}
+
+.name-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: 700;
+    line-height: inherit;
+    color: var(--text-strong);
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed transparent;
+    border-radius: 0;
+}
+
+.name-input::placeholder {
+    color: var(--border-strong);
+    opacity: 1;
+}
+
+.name-input:hover {
+    border-bottom-color: var(--border-strong);
+}
+
+.name-input:focus-visible {
+    outline: none;
+    border-bottom-color: var(--accent);
+}
+
+.date-display {
+    flex: none;
+    white-space: nowrap;
+    color: var(--value);
+}
+
+/* Zeile 2: Anfang, Dauer, Verbleibende Zeit, Geplantes Ende */
 .info-group-row {
     display: grid;
-    grid-template-columns: repeat(3, auto);
+    grid-template-columns: repeat(4, auto);
     justify-content: start;
     gap: var(--value-gap);
 }
@@ -165,12 +215,76 @@ button {
     margin-left: 0.25rem;
 }
 
+/* ===== QR-Code rechts oben (wie in den Animationen) =====
+   Beim Öffnen nur ein Platzhalter; der eingeblendete Code reicht unter die Info-Leiste. */
+.qr-area {
+    position: absolute;
+    top: var(--qr-edge);
+    right: var(--qr-edge);
+    width: var(--qr-size);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    z-index: 1;
+}
+
+.qr-placeholder,
+.qr-code {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0.3rem;
+}
+
+.qr-placeholder[hidden],
+.qr-code[hidden] {
+    display: none;
+}
+
+.qr-caption {
+    font-size: max(0.75rem, calc(var(--qr-size) * 22 / 270));
+    line-height: 1.2;
+    text-align: center;
+    color: var(--label);
+}
+
+/* Platzhalter: gestrichelter Rahmen mit QR-Symbol (kein lesbarer Code), darunter „QR-Code“ */
+.qr-symbol {
+    display: block;
+    box-sizing: border-box;
+    width: calc(var(--qr-size) * 96 / 270);
+    height: calc(var(--qr-size) * 96 / 270);
+    padding: calc(var(--qr-size) * 16 / 270);
+    border: 2px dashed var(--border-strong);
+    border-radius: 0.4rem;
+    fill: var(--muted);
+}
+
+.qr-placeholder .qr-caption {
+    color: var(--muted);
+}
+
+.qr-placeholder:hover .qr-symbol {
+    border-color: var(--label);
+}
+
+.qr-image,
+.qr-image svg {
+    display: block;
+    width: var(--qr-size);
+    height: var(--qr-size);
+}
+
 /* ===== Hauptfokus: Aktuelle Uhrzeit ===== */
 .clock-container {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    justify-content: center;
     align-items: center;
     padding: 0.5rem;
     padding-top: clamp(1rem, 3vh, 2.5rem); /* Abstand zur Info-Leiste */
@@ -198,7 +312,14 @@ button {
     font-variant-numeric: tabular-nums;
 }
 
-/* ===== Steuerung ===== */
+/* ===== Steuerung (unter der Uhr) ===== */
+.controls-bar {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem 3rem 1.25rem;
+}
+
 .controls {
     opacity: 0.1;
     transition: opacity 0.4s;
@@ -275,28 +396,32 @@ input[type="number"] {
     text-align: center;
 }
 
-/* ===== QR-Code in der Ecke unten rechts =====
-   Der QR-Baustein reserviert sonst am Seitenende einen Leerstreifen. Diese Seite füllt das
-   Fenster genau aus; stattdessen bleibt die Uhr schmal genug, um nicht unter den Code zu geraten
-   (die Uhr ist 4.27-mal so breit wie ihre Schriftgröße, der Code belegt rechts bis zu 6.5rem). */
-html.kh-qr-an body.exam-clock::after {
-    display: none;
-}
-
-html.kh-qr-an .clock-display {
-    font-size: min(var(--clock-size), calc((100vw - 13rem) / 4.27));
+/* ===== Unter 800 px Breite kein QR-Code (am Handy ist die Seite schon offen) ===== */
+@media (max-width: 799px) {
+    :root {
+        --qr-reserve: 1.5rem;
+    }
+    .qr-area {
+        display: none;
+    }
 }
 
 /* ===== Schmale Fenster (Handy, Tablet hochkant): Werte in zwei Spalten ===== */
 @media (max-width: 860px) {
     :root {
-        --value-size: clamp(1.75rem, min(13vw, 11vh), 6rem);
+        --value-size: clamp(1.75rem, min(13vw, 10vh), 6rem);
         --label-size: 0.7rem;
-        --clock-size: clamp(3rem, min(22vw, 34vh), 12rem);
+        --clock-size: clamp(3rem, min(22vw, 30vh), 12rem);
         --status-size: clamp(0.9rem, 1.8vw, 1.6rem);
     }
     .info-bar {
-        padding: 1rem 1.5rem;
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+        padding-left: 1.5rem;
+    }
+    .title-row {
+        flex-wrap: wrap;
+        gap: 0.25rem 1.5rem;
     }
     .info-group-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -306,11 +431,7 @@ html.kh-qr-an .clock-display {
     .info-label {
         letter-spacing: 0.08em;
     }
-    /* Hier reicht die Uhr über die ganze Breite: kein Platz für den kleinen QR-Code */
-    body.exam-clock #kh-qr:not(.gross) {
-        display: none;
-    }
-    html.kh-qr-an .clock-display {
-        font-size: var(--clock-size);
+    .controls-bar {
+        padding: 0.5rem 1.5rem 1rem;
     }
 }
