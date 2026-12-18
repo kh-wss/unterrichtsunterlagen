@@ -44,6 +44,7 @@
     const BEEP_LENGTH = 0.25;     // s je Ton
     const BEEP_PAUSE = 0.2;       // s zwischen den Tönen
     const BEEP_VOLUME = 0.3;      // 0 … 1
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext || null;
 
     // ---------- Elemente ----------
 
@@ -59,6 +60,8 @@
         inputDuration: document.getElementById('inputDuration'),
         btnExtend: document.getElementById('btnExtend'),
         btnReset: document.getElementById('btnReset'),
+        btnSound: document.getElementById('btnSound'),
+        soundHint: document.getElementById('soundHint'),
         displayStart: document.getElementById('displayStart'),
         durationValue: document.getElementById('durationValue'),
         displayEnd: document.getElementById('displayEnd'),
@@ -222,6 +225,10 @@
 
         el.btnExtend.disabled = !exam || exam.duration + EXTEND_MINUTES > MAX_DURATION;
 
+        // Hinweis, solange das Signal am Ende nicht ertönen könnte
+        const soundReady = audioContext !== null && audioContext.state === 'running';
+        el.soundHint.hidden = !AudioContextClass || soundReady || (phase !== 'pending' && phase !== 'running');
+
         // Feld „Anfang“ mitführen – nicht, während es den Fokus hat.
         if (startFollowsClock(now) && document.activeElement !== el.inputStart) {
             const current = formatHM(nowDate);
@@ -302,12 +309,24 @@
     // ---------- Ton ----------
 
     /** Browser spielen Ton erst nach einem Klick oder Tastendruck auf der Seite ab.
-     *  Nach dem Neuladen also einmal in die Seite klicken. */
+     *  Nach dem Neuladen also einmal in die Seite klicken; bis dahin steht unten ein Hinweis.
+     *  @returns {Promise<void>} erfüllt, sobald der Ton freigegeben ist */
     function unlockAudio() {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!audioContext) audioContext = new AudioCtx();
-        if (audioContext.state === 'suspended') audioContext.resume();
+        if (!AudioContextClass) return Promise.reject(new Error('Kein Web Audio'));
+        if (!audioContext) {
+            audioContext = new AudioContextClass();
+            audioContext.addEventListener('statechange', () => render()); // Hinweis aktualisieren
+        }
+        return audioContext.state === 'running' ? Promise.resolve() : audioContext.resume();
+    }
+
+    /** Für die Seitenereignisse: Fehler (Ton weiter gesperrt) zeigt der Hinweis an. */
+    function unlockAudioQuietly() {
+        unlockAudio().catch(() => {});
+    }
+
+    function testSound() {
+        unlockAudio().then(playEndSignal).catch(() => {});
     }
 
     function playEndSignal() {
@@ -336,6 +355,7 @@
     el.form.addEventListener('submit', applySettings);
     el.btnExtend.addEventListener('click', extendExam);
     el.btnReset.addEventListener('click', resetExam);
+    el.btnSound.addEventListener('click', testSound);
     el.inputStart.addEventListener('input', () => { startEdited = true; });
     el.inputName.addEventListener('input', storeName);
     el.inputName.addEventListener('keydown', (event) => {
@@ -346,8 +366,10 @@
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) render(); // nach Tab-Wechsel sofort aktuell
     });
-    document.addEventListener('pointerdown', unlockAudio);
-    document.addEventListener('keydown', unlockAudio);
+    // Mehrere Ereignisse, weil Browser unterschiedlich festlegen, welches als Bedienung zählt
+    for (const type of ['pointerdown', 'click', 'touchend', 'keydown']) {
+        document.addEventListener(type, unlockAudioQuietly);
+    }
 
     buildQrImage();
     const params = new URLSearchParams(location.search);
