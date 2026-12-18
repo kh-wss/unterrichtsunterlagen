@@ -38,6 +38,13 @@
     /** Ruhezone um den Code in Modulen (Norm: 4). */
     const QR_QUIET_ZONE = 4;
 
+    /* Signal bei Ablauf der Prüfungszeit: drei weiche Pieptöne (Sinus, sanft ein- und ausgeblendet). */
+    const BEEP_FREQUENCY = 880;   // Hz (Ton a'')
+    const BEEP_COUNT = 3;
+    const BEEP_LENGTH = 0.25;     // s je Ton
+    const BEEP_PAUSE = 0.2;       // s zwischen den Tönen
+    const BEEP_VOLUME = 0.3;      // 0 … 1
+
     // ---------- Elemente ----------
 
     const el = {
@@ -70,6 +77,12 @@
 
     /** true, sobald das Feld „Anfang“ von Hand geändert wurde (bis zum Übernehmen oder Zurücksetzen). */
     let startEdited = false;
+
+    /** Phase beim letzten Takt – zum Erkennen des Übergangs „läuft“ → „abgelaufen“. */
+    let previousPhase = 'none';
+
+    /** Für den Ton; erst nach einer Bedienung erlaubt der Browser ihn (siehe unlockAudio). */
+    let audioContext = null;
 
     // ---------- Zeit-Hilfen ----------
 
@@ -280,7 +293,42 @@
     /** Aktualisiert die Anzeige jeweils zum Sekundenwechsel (kein Auslassen oder Stottern). */
     function tick() {
         render();
+        const phase = phaseAt(Date.now());
+        if (previousPhase === 'running' && phase === 'ended') playEndSignal();
+        previousPhase = phase;
         setTimeout(tick, 1000 - (Date.now() % 1000));
+    }
+
+    // ---------- Ton ----------
+
+    /** Browser spielen Ton erst nach einem Klick oder Tastendruck auf der Seite ab.
+     *  Nach dem Neuladen also einmal in die Seite klicken. */
+    function unlockAudio() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioContext) audioContext = new AudioCtx();
+        if (audioContext.state === 'suspended') audioContext.resume();
+    }
+
+    function playEndSignal() {
+        if (!audioContext || audioContext.state !== 'running') return;
+        const t0 = audioContext.currentTime + 0.05;
+        for (let i = 0; i < BEEP_COUNT; i++) {
+            const start = t0 + i * (BEEP_LENGTH + BEEP_PAUSE);
+            const end = start + BEEP_LENGTH;
+            const osc = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = BEEP_FREQUENCY;
+            // Weich ein- und ausblenden, sonst knackt es
+            gain.gain.setValueAtTime(0, start);
+            gain.gain.linearRampToValueAtTime(BEEP_VOLUME, start + 0.02);
+            gain.gain.setValueAtTime(BEEP_VOLUME, end - 0.06);
+            gain.gain.linearRampToValueAtTime(0, end);
+            osc.connect(gain).connect(audioContext.destination);
+            osc.start(start);
+            osc.stop(end + 0.01);
+        }
     }
 
     // ---------- Start ----------
@@ -298,6 +346,8 @@
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) render(); // nach Tab-Wechsel sofort aktuell
     });
+    document.addEventListener('pointerdown', unlockAudio);
+    document.addEventListener('keydown', unlockAudio);
 
     buildQrImage();
     const params = new URLSearchParams(location.search);
