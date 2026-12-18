@@ -316,8 +316,21 @@ button {
 .controls-bar {
     flex-shrink: 0;
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
     padding: 0.5rem 3rem 1.25rem;
+}
+
+/* Ton noch gesperrt: steht außerhalb der blassen Steuerung, damit man ihn sieht */
+.sound-hint {
+    font-size: 0.85rem;
+    color: #fbbf24;
+}
+
+.sound-hint[hidden] {
+    display: none;
 }
 
 .controls {
