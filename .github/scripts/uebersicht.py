@@ -2,14 +2,14 @@
 """Erzeugt den Inhalt der Übersichtsseite index.html aus den Ordnern des Repos.
 
 Jede Seite <ordner>/<unterordner>/index.html wird zu einer Karte. Titel aus <title>,
-Text aus <meta name="description">, Sachgebiet über den ersten Ordner; Abweichungen,
-Reihenfolge und ausgeblendete Seiten stehen in uebersicht.json.
+Text aus <meta name="description">, Sachgebiet über den ersten Ordner; Abweichungen
+(auch ein anderes Sachgebiet je Seite, ohne dass die Adresse sich ändert), Reihenfolge
+und ausgeblendete Seiten stehen in uebersicht.json.
 
 Zu jeder Karte gehört der Moodle-Einbettungscode in der Form der Lehrkraft:
 fette Überschrift wie im Moodle-Editor, kleine Vorschau nur mit Bühne (?buehne=1,
-fester Rahmen 560 × 315 px, weil Moodle beim Speichern die Höhe aus aspect-ratio
-verliert) und Link auf die volle Seite. Seiten ohne Vorschau-Ansicht bekommen
-Überschrift und Link.
+fester Rahmen 560 × 315 px, linksbündig) und Link auf die volle Seite. Seiten ohne
+Vorschau-Ansicht bekommen Überschrift und Link.
 
 Aufruf (im Wurzelordner des Repos oder mit Pfad):
     python3 .github/scripts/uebersicht.py            schreibt index.html
@@ -70,9 +70,14 @@ def einbettungscode(adresse: str, titel: str, art: str, vorschau: bool):
     link = f'<p><a href="{adresse}" target="_blank">{linktext}</a></p>'
     if not vorschau:
         return f'{kopf}\n{link}'
-    rahmen = (f'<div><iframe src="{adresse}?buehne=1" width="560" height="315"\n'
-              f'  style="width:100%; max-width:560px; height:315px; border:0;"\n'
-              f'  loading="lazy" title="Vorschau – {t}"></iframe></div>')
+    # Rahmen fest 560 × 315 px und linksbündig (20.12.2026). Früher width:100 % mit max-width:560px – ging
+    # max-width in Moodle verloren, wurde der Rahmen so breit wie die Seite, die Bühne stand mittig und der
+    # QR-Platzhalter erschien (ab 800 px Rahmenbreite). Jetzt: Breite fest (Attribut und Stil), max-width:100 %
+    # nur zum Schrumpfen am Handy; display:block mit margin:0 hält den Rahmen links, auch in einem zentrierten
+    # Absatz. Höhe fest am iframe, weil Moodle beim Speichern die Höhe aus aspect-ratio verliert (12.11.2026).
+    stil = 'display: block; width: 560px; max-width: 100%; height: 315px; margin: 0; border: 0;'
+    rahmen = (f'<div style="text-align: left;"><iframe src="{adresse}?buehne=1" width="560" height="315" '
+              f'style="{stil}" loading="lazy" title="Vorschau – {t}"></iframe></div>')
     return f'{kopf}\n{rahmen}\n{link}'
 
 
@@ -102,6 +107,7 @@ def baue(wurzel: Path):
     for g in gebiete:
         for o in g.get('ordner', []):
             ordner_zu_gebiet[o] = g
+    name_zu_gebiet = {g['name']: g for g in gebiete}
 
     seiten = []
     gefunden = set()
@@ -116,6 +122,12 @@ def baue(wurzel: Path):
         titel, text, vorschau = lies_seite(p)
         a = angaben.get(rel, {})
         g = ordner_zu_gebiet.get(rel_teile[0])
+        if 'sachgebiet' in a:
+            # anderes Sachgebiet als der Ordner, Adresse (QR-Code, Moodle-Einbettungen) bleibt
+            if a['sachgebiet'] not in name_zu_gebiet:
+                fehler(f'uebersicht.json: {rel} nennt das Sachgebiet „{a["sachgebiet"]}“, das es unter '
+                       f'"sachgebiete" nicht gibt (vorhanden: {", ".join(name_zu_gebiet)}).')
+            g = name_zu_gebiet[a['sachgebiet']]
         titel = a.get('titel') or titel or rel_teile[-2].replace('-', ' ').capitalize()
         text = a.get('text', text)
         # Formeln nicht umbrechen: Leerzeichen um = und · geschützt (nur Anzeige)
