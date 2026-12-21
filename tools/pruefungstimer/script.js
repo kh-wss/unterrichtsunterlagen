@@ -208,7 +208,12 @@
     }
 
     function remainingText(phase, now) {
-        if (phase === 'ended') return '00:00';
+        if (phase === 'ended') {
+            // Überziehung läuft (rot) ins Minus weiter: volle Minuten seit dem Ende, in der ersten Minute „00:00“.
+            // Stunden ohne führende Null: „−0:05“ ist so breit wie „00:44“, die Zeile verrutscht nicht.
+            const over = Math.floor((now - examEnd()) / MS_PER_MINUTE);
+            return over === 0 ? '00:00' : `\u2212${Math.floor(over / 60)}:${pad(over % 60)}`;
+        }
         if (phase !== 'running') return '--:--';
         // Aufgerundet: „00:00“ erscheint erst, wenn die Zeit wirklich abgelaufen ist.
         const minutes = Math.ceil((examEnd() - now) / MS_PER_MINUTE);
