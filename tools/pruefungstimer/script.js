@@ -46,6 +46,9 @@
     const BEEP_VOLUME = 0.3;      // 0 … 1
     const AudioContextClass = window.AudioContext || window.webkitAudioContext || null;
 
+    /** In einem Rahmen (Seitenansicht der Übersicht, Moodle) den Bildschirm nicht wach halten. */
+    const IN_FRAME = window.self !== window.top;
+
     // ---------- Elemente ----------
 
     const el = {
@@ -62,6 +65,7 @@
         btnReset: document.getElementById('btnReset'),
         btnSound: document.getElementById('btnSound'),
         soundHint: document.getElementById('soundHint'),
+        wakeHint: document.getElementById('wakeHint'),
         displayStart: document.getElementById('displayStart'),
         durationValue: document.getElementById('durationValue'),
         displayEnd: document.getElementById('displayEnd'),
@@ -86,6 +90,9 @@
 
     /** Für den Ton; erst nach einer Bedienung erlaubt der Browser ihn (siehe unlockAudio). */
     let audioContext = null;
+
+    /** Bildschirm wach halten: 'off' (nicht angefordert), 'requesting', 'held', 'failed'. */
+    let wakeLockState = 'off';
 
     // ---------- Zeit-Hilfen ----------
 
@@ -228,6 +235,8 @@
         // Hinweis, solange das Signal am Ende nicht ertönen könnte
         const soundReady = audioContext !== null && audioContext.state === 'running';
         el.soundHint.hidden = !AudioContextClass || soundReady || (phase !== 'pending' && phase !== 'running');
+        // Hinweis, wenn der Browser den Bildschirm nicht wach halten kann
+        el.wakeHint.hidden = wakeLockState !== 'failed' || (phase !== 'pending' && phase !== 'running');
 
         // Feld „Anfang“ mitführen – nicht, während es den Fokus hat.
         if (startFollowsClock(now) && document.activeElement !== el.inputStart) {
@@ -306,6 +315,32 @@
         setTimeout(tick, 1000 - (Date.now() % 1000));
     }
 
+    // ---------- Bildschirm wach halten ----------
+
+    /** Screen Wake Lock: Bildschirm geht nicht aus und der Rechner nicht in den Ruhezustand,
+     *  solange die Seite sichtbar ist (Tab im Vordergrund, Fenster nicht minimiert).
+     *  Firefox ab 126, Chrome und Edge ab 84, Safari ab 16.4. */
+    async function requestWakeLock() {
+        if (IN_FRAME || document.hidden || wakeLockState === 'held' || wakeLockState === 'requesting') return;
+        if (!('wakeLock' in navigator)) {
+            wakeLockState = 'failed';
+            render();
+            return;
+        }
+        wakeLockState = 'requesting';
+        try {
+            const sentinel = await navigator.wakeLock.request('screen');
+            wakeLockState = 'held';
+            sentinel.addEventListener('release', () => {
+                wakeLockState = 'off';
+                requestWakeLock(); // noch sichtbar (z. B. vom System freigegeben): gleich wieder anfordern
+            });
+        } catch {
+            wakeLockState = 'failed';
+        }
+        render();
+    }
+
     // ---------- Ton ----------
 
     /** Browser spielen Ton erst nach einem Klick oder Tastendruck auf der Seite ab.
@@ -364,7 +399,9 @@
     el.qrPlaceholder.addEventListener('click', () => showQr(true, true));
     el.qrCode.addEventListener('click', () => showQr(false, true));
     document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) render(); // nach Tab-Wechsel sofort aktuell
+        if (document.hidden) return;
+        render();            // nach Tab-Wechsel sofort aktuell
+        requestWakeLock();   // der Browser gibt die Sperre beim Verbergen frei
     });
     // Mehrere Ereignisse, weil Browser unterschiedlich festlegen, welches als Bedienung zählt
     for (const type of ['pointerdown', 'click', 'touchend', 'keydown']) {
@@ -383,4 +420,5 @@
         el.inputDuration.value = String(DEFAULT_DURATION);
     }
     tick();
+    requestWakeLock();
 })();

@@ -323,13 +323,15 @@ button {
     padding: 0.5rem 3rem 1.25rem;
 }
 
-/* Ton noch gesperrt: steht außerhalb der blassen Steuerung, damit man ihn sieht */
-.sound-hint {
+/* Ton gesperrt, Bildschirm nicht wach gehalten: stehen außerhalb der blassen Steuerung, damit man sie sieht */
+.sound-hint,
+.wake-hint {
     font-size: 0.85rem;
     color: #fbbf24;
 }
 
-.sound-hint[hidden] {
+.sound-hint[hidden],
+.wake-hint[hidden] {
     display: none;
 }
 
