@@ -37,6 +37,8 @@
     "digitaltechnik/abstraktionsebenen/": { "reihenfolge": 1 },
 
     "schutzmassnahmen/pen-anlagenerder/": { "reihenfolge": 1 },
+    "schutzmassnahmen/erdungsmessung-sonde/": { "reihenfolge": 2 },
+    "schutzmassnahmen/erdungsmessung-schleife/": { "reihenfolge": 3 },
 
     "installationstechnik/speisekammer-ausschaltung/": { "reihenfolge": 1 },
 
